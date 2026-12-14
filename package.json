@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc && vite build && node scripts/pages.mjs",
     "test": "node --test tests/*.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:mobile": "node tests/webkit.mock.js"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",
@@ -17,6 +18,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

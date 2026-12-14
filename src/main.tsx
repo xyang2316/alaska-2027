@@ -11,7 +11,6 @@ import {
   ChevronRight,
   ArrowUpRight,
   MapPin,
-  LockKeyhole,
   PlaneLanding,
   TrainFront,
   Snowflake,
@@ -19,7 +18,8 @@ import {
   Navigation,
 } from "lucide-react";
 import trip from "./trip.json";
-import { privateSource } from "./private";
+import { Account, Records, Squad, Stays } from "./Records";
+import { useTravel } from "./useTravel";
 import "./style.css";
 
 const tabs = ["总览", "行程", "预订", "账单", "清单"];
@@ -55,6 +55,7 @@ const stages = [
   { start: 5, end: 9, label: "费尔班克斯", Icon: TrainFront },
 ];
 function App() {
+  const t = useTravel();
   const [page, setPage] = useState(0);
   const [day, setDay] = useState(
     Math.max(
@@ -86,6 +87,17 @@ function App() {
   return (
     <>
       <main>
+        <div className="row top">
+          <strong className="brand">
+            <MountainSnow /> ALASKA 2027
+          </strong>
+          <Account t={t} />
+        </div>
+        {(t.message || t.busy) && (
+          <div role="status" className="notice">
+            {t.busy ? "正在连接 Google…" : t.message}
+          </div>
+        )}
         {page === 0 ? (
           <>
             <header
@@ -115,10 +127,15 @@ function App() {
                 <Users size={17} /> 4 人
               </div>
             </header>
+            <div className="row crew">
+              <h2>旅行小队</h2>
+              <Squad t={t} />
+            </div>
             <div className="row">
               <h2>旅行路线</h2>
-              <button onClick={() => go(1)}>
-                全部行程 <ArrowRight size={17} />
+              <button onClick={() => go(1, Math.min(9, Math.max(0, -left)))}>
+                {left <= 0 && left > -10 ? "今日行程" : "查看行程"}{" "}
+                <ArrowRight size={17} />
               </button>
             </div>
             <section>
@@ -143,6 +160,15 @@ function App() {
                   <div className="place">
                     <b>{label}</b>
                     <div>{trip[start].city}</div>
+                    <div className="hint">
+                      {
+                        [
+                          "抵达 · 租车 · 采购",
+                          "温泉 · 滑雪 · 海岸",
+                          "冬季火车 · 冰钓 · 极光",
+                        ][i]
+                      }
+                    </div>
                     <ChevronRight size={19} />
                   </div>
                 </button>
@@ -165,12 +191,18 @@ function App() {
           </>
         ) : (
           <>
-            <strong className="brand">
-              <MountainSnow /> ALASKA 2027
-            </strong>
             <h2>{tabs[page]}</h2>
             {page === 1 ? (
               <>
+                <div className="row prev">
+                  <button disabled={!day} onClick={() => go(1, day - 1)}>
+                    ‹ 上一天
+                  </button>
+                  <b>2027 年 2 月</b>
+                  <button disabled={day === 9} onClick={() => go(1, day + 1)}>
+                    下一天 ›
+                  </button>
+                </div>
                 <div className="dates">
                   {trip.map((d, i) => (
                     <button
@@ -231,6 +263,7 @@ function App() {
                     </div>
                   ))}
                 </article>
+                <Stays date={current.date} t={t} />
                 <p>阿拉斯加当地时间 · 时段仅供规划，以实际预订为准。</p>
               </>
             ) : page === 4 ? (
@@ -254,18 +287,7 @@ function App() {
                 </article>
               </>
             ) : (
-              <article className="panel empty">
-                <LockKeyhole size={34} />
-                <h3>{!privateSource ? "Google Sheets 未连接" : "等待授权"}</h3>
-                <p>
-                  {page === 2
-                    ? "私人住宿、航班和预订详情暂不可用。"
-                    : "连接后可查看账单明细。"}
-                </p>
-                {page === 3 && (
-                  <div className="row">日期　项目　付款人　金额　备注</div>
-                )}
-              </article>
+              <Records key={page} t={t} expense={page === 3} />
             )}
           </>
         )}

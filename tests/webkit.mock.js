@@ -1,0 +1,133 @@
+import { webkit } from "playwright";
+import assert from "node:assert/strict";
+import { headers, roles } from "../src/private.ts";
+const browser = await webkit.launch();
+const page = await browser.newPage({
+  isMobile: true,
+  hasTouch: true,
+  viewport: { width: 375, height: 812 },
+});
+page.setDefaultTimeout(4200);
+page.on("pageerror", console.error);
+const grid = (rows) => ({
+  rowData: rows.map((row) => ({
+    values: row.map((s) => ({
+      userEnteredValue: { stringValue: s },
+      formattedValue: s,
+    })),
+  })),
+});
+const sheets = Object.entries(headers).map(([title, h], sheetId) => ({
+  properties: { title, sheetId },
+  data: [grid([h]), grid(roles.map((k, i) => [k, "成员" + i]))],
+}));
+let writes = 0;
+await page.route("**/*", async (route) => {
+  const req = route.request(),
+    url = req.url();
+  const js = (body) =>
+    route.fulfill({ body, contentType: "application/javascript" });
+  if (url.includes("google.json"))
+    return route.fulfill({
+      json: { clientId: "test", pickerKey: "test", projectNumber: "123" },
+    });
+  if (url.includes("accounts.google.com"))
+    return js(
+      "window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:'test',expires_in:3600})})}}}",
+    );
+  if (url.includes("apis.google.com/js/"))
+    return js("window.gapi={load:(_,o)=>o.callback()}");
+  if (url.includes("drive/v3"))
+    return route.fulfill({ json: { files: [{ id: "test" }] } });
+  if (url.includes("sheets.googleapis.com")) {
+    if (req.method() === "POST") {
+      writes++;
+      for (const { appendCells: a, updateCells: u } of req.postDataJSON()
+        .requests) {
+        const row = (a?.rows ?? u.rows)[0];
+        for (const c of row.values)
+          c.formattedValue = String(Object.values(c.userEnteredValue)[0]);
+        if (a) sheets[a.sheetId].data[0].rowData.push(row);
+        else
+          sheets[u.start.sheetId].data[0].rowData[u.start.rowIndex].values[
+            u.start.columnIndex
+          ] = row.values[0];
+      }
+    }
+    return route.fulfill({ json: { sheets } });
+  }
+  if (url.endsWith(".js")) {
+    const r = await route.fetch();
+    return js(
+      (await r.text()).replace(
+        "ea47f3dab1674f4a788a8890b3e6e82555e758a49e2f33ab8b3640035cd99275",
+        "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      ),
+    );
+  }
+  if (!url.startsWith("http://127.0.0.1")) throw Error(url);
+  return route.continue();
+});
+await page.goto("http://127.0.0.1:4173/alaska-2027/");
+const btn = (name) =>
+  page.getByRole("button", { name, exact: true }).first().tap();
+const check = async () =>
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+await page.waitForFunction(() => window.google && window.gapi);
+await btn("Google 登录");
+await page.getByText("成员0").waitFor();
+await btn("行程");
+for (let i = 0; i < 10; i++) {
+  await page.locator(".dates button").nth(i).tap();
+  assert.equal(await page.locator(".banner").count(), 1);
+  assert.equal(
+    await page
+      .locator(".dates [aria-pressed=true]")
+      .innerText()
+      .then((s) => s.slice(-2)),
+    String(i + 18),
+  );
+  await check();
+}
+await page.locator(".dates button").first().tap();
+await btn("账单");
+await btn("新增账单");
+await check();
+await page.getByLabel("消费项目").fill("午餐");
+await page.getByPlaceholder("0.00").fill("12.45");
+await btn("成员2");
+await btn("保存到 Google Sheets");
+await page.locator(".total").getByText("$12.45").waitFor();
+await check();
+await page.locator(".people button").first().tap();
+await page.getByText("暂无符合条件的记录").waitFor();
+await btn("全部付款人");
+await btn("修改");
+await page.getByPlaceholder("0.00").fill("21.01");
+await btn("保存到 Google Sheets");
+await page.locator(".total").getByText("$21.01").waitFor();
+await btn("预订");
+await btn("新增住宿");
+await page.getByLabel("住宿名称").fill("测试客房");
+await page.getByLabel("入住日期").fill("2027-02-18");
+await page.getByLabel("退房日期").fill("2027-02-19");
+await btn("保存到 Google Sheets");
+await page.getByText("测试客房").waitFor();
+await btn("新增预订");
+await page.getByLabel("预订项目").fill("测试列车");
+await btn("交通");
+await btn("成员1");
+await btn("保存到 Google Sheets");
+await page.getByText("测试列车").waitFor();
+await btn("行程");
+await page.getByText("测试客房").waitFor();
+await btn("下一天 ›");
+await page.getByText("今日退房").waitFor();
+await btn("退出");
+assert.equal(await page.getByText("测试客房").count(), 0);
+assert.equal(writes, 4);
+assert(
+  await page.evaluate(() => !localStorage.length && !sessionStorage.length),
+);
+console.log("WebKit private mock OK");
+await browser.close();

@@ -1,4 +1,4 @@
-# Alaska 2027 Travel Planner
+# Alaska 2027 Travel Planner · V2
 
 四人冬季行程，2027 年 2 月 18–27 日。React、TypeScript 和 Vite 静态站点，无需后端。
 
@@ -25,7 +25,34 @@ npm run dev
 
 编辑 src/trip.json 的 date、city、title、image 和 activities，图片放入 public。活动含 time、name，可选公共 address 与 HTTPS 官网 url。重新构建后生效。日期范围和路线分组固定于本次旅行，改期时同步调整 src/main.tsx 与测试。时段是规划建议，2 月 23 日列车班次需向 Alaska Railroad 核实。风景图仅作主题示意。
 
-公开仓库、构建产物和 VITE_ 变量均可公开读取。不要放入私人地址、个人航班、真实账单、表格标识或凭证。发布前人工核对地址和内容。src/private.ts 预留只读接口，后续可通过 Google OAuth 和 Sheets API 实现。V1 不请求 Google 服务，不修改 Drive。账单只预留日期、项目、付款人、金额、备注，不分账。
+## 开启 Google 登录
+
+未配置时仍可使用总览、十天行程和本机清单。四人共用同一套 Web 配置，各自用有权限的 Google 账号登录。无需服务器或付费服务。
+
+1. 进入 [Google Cloud Console](https://console.cloud.google.com/)，选择一个专用于本应用的项目。记下 **Project number**（纯数字，并非项目 ID）。以下 API、OAuth 客户端和 Key 均使用该项目。
+2. 在 API 和服务 → 库，启用 [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com)、[Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) 和 [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com)。
+3. 在 Google Auth Platform → Branding 设置应用名和联系邮箱。Audience 选择 External，Testing 下把四个使用者的 Google 账号加入 Test users。Data Access 仅请求 `https://www.googleapis.com/auth/drive.file`，用于读取和编辑使用者选定的文件。测试用户资格不授予表格访问权。
+4. 在 Clients 创建 **Web application**。Authorized JavaScript origins 填 `https://xyang2316.github.io`，不要带仓库路径或尾斜杠。可另加 `http://localhost:5173` 用于本机调试。使用 GIS 弹窗 token 模式，Authorized redirect URIs 留空。只复制以 `.apps.googleusercontent.com` 结尾的 Client ID。
+5. 在 API 和服务 → 凭据创建 API Key。应用限制选 Websites，允许 `https://xyang2316.github.io/*`，调试需要时再加 `http://localhost:5173/*`。API 限制仅允许 **Google Picker API**。该网站来源与同一 GitHub Pages 用户的其他项目共享，切勿使用无限制 Key。
+6. 编辑 [public/google.json](public/google.json) 中的三个字符串，提交至 main。此文件会公开，严格只填前端配置。无需重编译。示意格式如下。
+
+```json
+{
+  "clientId": "你的 Web Client ID",
+  "pickerKey": "仅限 Picker 的浏览器 Key",
+  "projectNumber": "纯数字项目编号"
+}
+```
+
+7. Pages 发布后重新打开网站，点 Google 登录并允许弹窗。首次在选择器中选原有表格，共享给你的文件可从第二个视图查找。应用在内存比对 ID 的 SHA-256 摘要，只对匹配的表格调用 Sheets API。以后登录会先从这个应用已授权的表格 ID 中匹配。看不到表格时核对登录账号和原有权限。403 请检查 API、Key 限制和编辑权限，origin_mismatch 请核对 JavaScript 来源。应用不会调整共享权限。
+
+## 数据与协作
+
+- 公共仓库和构建产物禁止放入私人地址、身份、预订记录、真实消费、原始表格 ID、OAuth token 或 Client Secret。不要提交下载的凭据文件。私有记录和访问令牌仅在内存中，API 请求不使用浏览器缓存。退出清空本应用会话，Google 账号本身保持登录。刷新网页、重新打开或授权过期后，需要再次点击登录，成功后重新拉取，不使用 refresh token。撤销长期授权可前往 Google 账号的第三方连接管理。
+- 仅使用原表格，保留第一行表头。Accommodation A:F、Bookings A:G、Expenses A:E。Bookings I:J 为角色键和私人昵称映射，键为 ragdoll、tabby、cowboy、coast。保留四个唯一昵称，付款人和负责人按昵称匹配。若更名请同时检查历史记录。按业务列排序时勿混入 I:J。
+- 日期可用 Sheets 原生日期或 YYYY-MM-DD。网页写入 ISO 日期文本和数值型美元金额。交通与活动通过 Item 的 [交通]、[活动] 前缀区分，无前缀时按名称推断。住宿在入住至退房当天展示。账单按日期倒序，筛选不改变小队总额，不计算分摊。金额格式异常的记录会提示且不参与合计。
+- 新增使用 appendCells，追加在该标签页所有数据之后（含配置列）。修改时重读原行，比对行号和原始值，含公式的行只允许在表格内改。仅提交有变化的单元格。Sheets 不提供这里所需的原子条件更新，检查与写入间仍存在并发窗口，避免同时排序或编辑同一行。遇到未知写入结果时先手动刷新核对，不自动重试。
+- 测试可运行 `npm test`。另运行 `npx playwright install webkit`，构建后启动 `npm run preview -- --host 127.0.0.1 --strictPort`，在第二个终端运行 `npm run test:mobile`。此测试拦截 Google 请求并使用虚构记录，不验证真实 OAuth 配置。正式配置后先确认昵称、记录和刷新结果，再用一笔真实需要录入的消费验证写入。
 
 ## 图片来源
 
