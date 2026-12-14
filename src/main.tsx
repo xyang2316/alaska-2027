@@ -88,7 +88,12 @@ function App() {
       <main>
         {page === 0 ? (
           <>
-            <header>
+            <header
+              style={{
+                backgroundImage:
+                  "linear-gradient(70deg, #061835d9, transparent 85%), url(15313.jpg)",
+              }}
+            >
               <div className="row">
                 <strong>
                   <MountainSnow size={29} /> WINTER TRIP

@@ -17,7 +17,9 @@ npm run dev
 
 ## 免费部署到 GitHub Pages
 
-在公开仓库 Settings → Pages → Build and deployment 中将 Source 设为 GitHub Actions。将本版本合入 main 后，后续推送 main 会自动测试、构建和发布。也可在 Actions → Pages 手动运行。成功后访问 https://xyang2316.github.io/alaska-2027/ 。若仓库改名，同步修改 vite.config.ts 中的 base。
+已采用与 FretVela 相同的 [Pages 设置](https://github.com/xyang2316/alaska-2027/settings/pages)，即 Deploy from a branch → main → / (root)。访问 https://xyang2316.github.io/alaska-2027/ 。
+
+编辑 src 后运行 `npm run build`，将生成的 index.html 和 assets/（含旧文件删除）与源码一起提交。源码入口是 src/index.html。scripts/pages.mjs 将 Vite 产物复制到仓库根目录，并让相对图片路径指向 public/。不要手改生成文件。仓库名改变时同步更新 vite.config.ts 和 scripts/pages.mjs。
 
 ## 维护与隐私
 
@@ -35,7 +37,6 @@ npm run dev
 
 ## 发布验证与故障排查
 
-- PR 只运行 build，包含测试、TypeScript 检查和生产构建。单独检查类型可运行 `npx tsc --noEmit`。
-- 合并到 main 后，在 [Pages 运行记录](https://github.com/xyang2316/alaska-2027/actions/workflows/pages.yml) 确认 build 和 publish 均成功。publish 只部署 dist。
-- 若 publish 提示 404 或站点未启用，请仓库管理员打开 [Pages 设置](https://github.com/xyang2316/alaska-2027/settings/pages)，选择 GitHub Actions，再从 main 手动运行 Pages。
-- 打开发布任务给出的网址，刷新并确认图片加载正常。用 iPhone Safari 横竖屏依次点按五个导航项和十个日期，检查选中日期与当天活动一致，滚到底部时最后一项可见且可点按。
+PR 和 main 的 Checks 工作流在 Node 24 下运行测试和生产构建，核对生成文件。单独检查类型可运行 `npx tsc --noEmit`。若生成文件过期，重新构建并提交。合并后 GitHub Pages 自动发布 main 根目录，.nojekyll 关闭 Jekyll 转换。
+
+在 [Actions](https://github.com/xyang2316/alaska-2027/actions) 查看 pages build and deployment。若返回 404，核对发布分支和目录。部署后用 iPhone Safari 横竖屏刷新，检查图片、五个导航项、十个日期和底部最后一项是否可见且可点击。
