@@ -4,6 +4,7 @@ import {
   Navigation,
   Plus,
   Pencil,
+  Trash2,
   RefreshCw,
   LogOut,
   UserRound,
@@ -149,6 +150,7 @@ export function Stays({ date, t }: { date: string; t: Travel }) {
       </article>
     ));
 }
+const fallbackNames = ["布偶猫", "狸花猫", "牛仔狐", "墨镜狐"];
 type Draft = { tab: Tab; old?: Row };
 function Editor({
   t,
@@ -160,6 +162,11 @@ function Editor({
   close: () => void;
 }) {
   const { tab, old } = draft;
+  const names = t.data?.names ?? fallbackNames;
+  const local = old && old.index < 0;
+  const [payer, choose] = useState(() =>
+    old ? names.indexOf(old.values[2]) : -1,
+  );
   const [kind, setKind] = useState(old ? category(old) : "活动");
   const [v, set] = useState(() =>
     headers[tab].map((key, i) => {
@@ -186,6 +193,7 @@ function Editor({
       onSubmit={(e) => {
         e.preventDefault();
         const values = v.map((s) => s.trim());
+        if (tab !== "Accommodation" && payer >= 0) values[2] = names[payer];
         if (tab === "Accommodation" && values[3] <= values[2])
           return fail("退房日期应晚于入住日期");
         if (tab !== "Accommodation" && !values[2]) return fail("请选择成员");
@@ -193,7 +201,26 @@ function Editor({
           return fail("请输入大于零的美元金额，最多两位小数");
         if (!values[tab === "Accommodation" ? 0 : 1]) return fail("请填写名称");
         if (tab === "Bookings") values[1] = "[" + kind + "] " + values[1];
-        t.save(tab, values, old, close);
+        if (!t.data) {
+          const row = {
+            tab,
+            index: old?.index ?? -Date.now(),
+            values,
+            locked: false,
+            snapshot: "",
+          };
+          t.setDrafts((rows) => [
+            row,
+            ...rows.filter((r) => r.index !== row.index),
+          ]);
+          close();
+          return;
+        }
+        t.save(tab, values, local ? undefined : old, () => {
+          if (local)
+            t.setDrafts((rows) => rows.filter((r) => r.index !== old.index));
+          close();
+        });
       }}
     >
       <div className="row">
@@ -232,13 +259,14 @@ function Editor({
               <div key={key}>
                 {labels[tab][i]}
                 <People
-                  names={t.data!.names}
-                  selected={v[i]}
-                  choose={(s) => change(i, s)}
+                  names={names}
+                  selected={names[payer] ?? ""}
+                  choose={(s) => {
+                    choose(names.indexOf(s));
+                    change(i, s);
+                  }}
                 />
-                {v[i] && !t.data!.names.includes(v[i]) && (
-                  <p>原记录为 {v[i]}</p>
-                )}
+                {v[i] && payer < 0 && <p>原记录为 {v[i]}</p>}
               </div>
             );
           return (
@@ -261,9 +289,18 @@ function Editor({
             </label>
           );
         })}
+        {!t.data && (
+          <p>
+            暂存仅在本页有效，刷新、退出或关闭会丢失。连接后点草稿确认保存。
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={t.busy || t.blocked}>
-          {t.busy ? "正在保存…" : "保存到 Google Sheets"}
+          {t.busy
+            ? "正在连接…"
+            : t.data
+              ? "保存到 Google Sheets"
+              : "暂存这一行"}
         </button>
       </fieldset>
     </form>
@@ -272,20 +309,21 @@ function Editor({
 export function Records({ t, expense }: { t: Travel; expense: boolean }) {
   const [filter, select] = useState("");
   const [draft, edit] = useState<Draft>();
-  const data = t.data;
-  if (!data)
-    return (
-      <div className="panel entry">
-        <b>{expense ? "旅行消费 · USD" : "住宿、交通与活动"}</b>
-        <p>
-          {t.online ? "正在等待表格数据" : "登录后查看和编辑小队的私人记录。"}
-        </p>
-        <Squad t={t} />
-      </div>
-    );
+  const names = t.data?.names ?? fallbackNames;
+  const pending = t.drafts
+    .filter((r) => (r.tab === "Expenses") === expense)
+    .map((row) => {
+      if (row.tab === "Accommodation") return row;
+      const i = fallbackNames.indexOf(row.values[2]);
+      return {
+        ...row,
+        values: row.values.map((s, k) => (k === 2 && i >= 0 ? names[i] : s)),
+      };
+    });
+  const data = t.data ?? { names, rows: [] };
   function open(d?: Draft) {
     edit(d);
-    if (!t.blocked) t.clear();
+    if (!t.blocked && !t.missing) t.clear();
     window.scrollTo(0, 0);
   }
   if (draft) return <Editor t={t} draft={draft} close={() => open()} />;
@@ -314,83 +352,178 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
             key={tab}
             className="primary"
             disabled={t.busy || t.blocked}
-            onClick={() => open({ tab })}
+            onClick={() => {
+              select("");
+              open({ tab });
+            }}
           >
             <Plus size={20} />
             新增{title[tab]}
           </button>
         ))}
       </div>
-      {expense ? (
-        <article className="panel entry">
+      {(!t.data || pending.length > 0) && (
+        <div className="panel entry">
           <div className="row">
-            旅行总消费 · USD
-            <button onClick={() => select("")}>
-              {filter ? "全部付款人" : "按头像筛选"}
-            </button>
+            <b>待保存 · {pending.length} 行</b>
+            {!t.data && (
+              <button
+                disabled={t.busy}
+                onClick={t.online ? t.refresh : t.login}
+              >
+                {t.online ? "重试连接" : "登录同步"}
+              </button>
+            )}
           </div>
-          <div className="total">{usd(sum())}</div>
-          <People
-            names={data.names}
-            selected={filter}
-            choose={(n) => select(filter === n ? "" : n)}
-            totals={data.names.map((n) => sum(n))}
-          />
-          {all.some((r) => cents(r.values[3]) === null) && (
-            <p>金额格式异常的行未计入总额。</p>
-          )}
-          {all.some((r) => !data.names.includes(r.values[2])) && (
-            <p>未匹配成员的消费仅计入总额。</p>
-          )}
-        </article>
-      ) : (
-        <div className="pills">
-          {["", ...categories].map((s) => (
-            <button
-              key={s}
-              onClick={() => select(s)}
-              aria-pressed={filter === s}
-            >
-              {s || "全部"}
-            </button>
+          {pending.map((row) => (
+            <div className="row pending" key={row.index}>
+              <div>
+                <b>{row.values[row.tab === "Accommodation" ? 0 : 1]}</b>
+                <p>
+                  {dateOf(row)} {expense ? usd(cents(row.values[3]) ?? 0) : ""}
+                </p>
+              </div>
+              {row.tab !== "Accommodation" && (
+                <Person names={names} name={row.values[2]} />
+              )}
+              <button onClick={() => open({ tab: row.tab, old: row })}>
+                {t.data ? "确认保存" : "编辑"}
+              </button>
+              <button
+                aria-label="移除草稿"
+                onClick={() =>
+                  t.setDrafts((rows) =>
+                    rows.filter((r) => r.index !== row.index),
+                  )
+                }
+              >
+                移除
+              </button>
+            </div>
           ))}
+          <p>
+            {pending.length
+              ? "草稿尚未同步，刷新或退出会丢失。"
+              : "可直接新增，连接后查看并保存小队记录。"}
+          </p>
         </div>
       )}
-      {!shown.length && <p>暂无{filter ? "符合条件的" : ""}记录</p>}
-      {shown.map((row, i) => {
-        const v = row.values;
-        return (
-          <div key={row.tab + row.index}>
-            {(!i || dateOf(shown[i - 1]) !== dateOf(row)) && (
-              <h3>{dateOf(row) || "日期待定"}</h3>
-            )}
-            <div className="panel entry">
+      {t.data && (
+        <>
+          {expense ? (
+            <article className="panel entry">
               <div className="row">
-                {expense ? (
-                  <>
-                    <b>{v[1]}</b>
-                    <b>{cents(v[3]) === null ? v[3] : usd(cents(v[3])!)}</b>
-                  </>
-                ) : (
-                  <small>{category(row)}</small>
-                )}
-                <button
-                  disabled={row.locked || t.busy || t.blocked}
-                  onClick={() => open({ tab: row.tab, old: row })}
-                >
-                  <Pencil size={15} />
-                  {row.locked ? "公式行" : "修改"}
+                旅行总消费 · USD
+                <button onClick={() => select("")}>
+                  {filter ? "全部付款人" : "按头像筛选"}
                 </button>
               </div>
-              {!expense && <Details row={row} />}
-              {row.tab !== "Accommodation" && (
-                <Person name={v[2]} names={data.names} />
+              <div className="total">{usd(sum())}</div>
+              <People
+                names={data.names}
+                selected={filter}
+                choose={(n) => select(filter === n ? "" : n)}
+                totals={data.names.map((n) => sum(n))}
+              />
+              {all.some((r) => cents(r.values[3]) === null) && (
+                <p>金额格式异常的行未计入总额。</p>
               )}
-              {expense && v[4] && <p>{v[4]}</p>}
+              {all.some((r) => !data.names.includes(r.values[2])) && (
+                <p>未匹配成员的消费仅计入总额。</p>
+              )}
+            </article>
+          ) : (
+            <div className="pills">
+              {["", ...categories].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => select(s)}
+                  aria-pressed={filter === s}
+                >
+                  {s || "全部"}
+                </button>
+              ))}
             </div>
-          </div>
-        );
-      })}
+          )}
+          {!shown.length && <p>暂无{filter ? "符合条件的" : ""}记录</p>}
+          {shown.map((row, i) => {
+            const v = row.values;
+            return (
+              <div key={row.tab + row.index}>
+                {(!i || dateOf(shown[i - 1]) !== dateOf(row)) && (
+                  <h3>{dateOf(row) || "日期待定"}</h3>
+                )}
+                <div className="panel entry record">
+                  {expense ? (
+                    <div className="row">
+                      <b>{v[1]}</b>
+                      <b>{cents(v[3]) === null ? v[3] : usd(cents(v[3])!)}</b>
+                    </div>
+                  ) : (
+                    <>
+                      <small>{category(row)}</small>
+                      <Details row={row} />
+                    </>
+                  )}
+                  {expense && v[4] && <p>{v[4]}</p>}
+                  <div className="row">
+                    <div>
+                      {row.tab !== "Accommodation" && (
+                        <Person name={v[2]} names={data.names} />
+                      )}
+                    </div>
+                    <div className="recordControls">
+                      <button
+                        disabled={row.locked || t.busy || t.blocked}
+                        onClick={() => open({ tab: row.tab, old: row })}
+                      >
+                        <Pencil size={15} />
+                        {row.locked ? "公式行" : "修改"}
+                      </button>
+                      {!row.locked && (
+                        <button
+                          className="remove"
+                          disabled={t.busy || t.blocked}
+                          onClick={() => {
+                            const detail = [
+                              dateOf(row),
+                              v[row.tab === "Accommodation" ? 0 : 1],
+                              expense ? v[2] + " · $" + v[3] : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ");
+                            if (
+                              window.confirm(
+                                "从 Google Sheets 删除这条" +
+                                  title[row.tab] +
+                                  "？\n" +
+                                  detail +
+                                  "\n小队所有成员都会看到此更改。",
+                              )
+                            )
+                              t.save(row.tab, null, row, () => {});
+                          }}
+                        >
+                          <Trash2 size={15} />
+                          删除
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <button
+            className="addline"
+            onClick={() => open({ tab: expense ? "Expenses" : "Bookings" })}
+            disabled={t.busy || t.blocked}
+          >
+            <Plus size={18} />
+            加一行
+          </button>
+        </>
+      )}
     </>
   );
 }

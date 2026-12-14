@@ -1,5 +1,5 @@
 import { config } from "./config";
-import { request } from "./private";
+import { request, Missing } from "./private";
 const fileScope = "https://www.googleapis.com/auth/drive.file";
 const digest =
   "ea47f3dab1674f4a788a8890b3e6e82555e758a49e2f33ab8b3640035cd99275";
@@ -70,20 +70,31 @@ export async function locate(token: string) {
   // Only request IDs from the app-authorized subset. Never store the selected ID.
   const params = new URLSearchParams({
     q: "trashed=false and mimeType='application/vnd.google-apps.spreadsheet'",
-    fields: "nextPageToken,files(id)",
+    fields: "nextPageToken,files(id,resourceKey)",
     pageSize: "100",
   });
-  do {
-    const list = await request(
-      "https://www.googleapis.com/drive/v3/files?" + params,
-      token,
-    );
-    for (const file of list.files ?? [])
-      if (await matches(file.id)) return file.id as string;
-    if (!list.nextPageToken) break;
-    params.set("pageToken", list.nextPageToken);
-  } while (true);
-  return new Promise<string>((resolve, reject) => {
+  try {
+    do {
+      const list = await request(
+        "https://www.googleapis.com/drive/v3/files?" + params,
+        token,
+      );
+      for (const file of list.files ?? [])
+        if (await matches(file.id))
+          return {
+            id: file.id as string,
+            key: file.resourceKey as string | undefined,
+          };
+      if (!list.nextPageToken) break;
+      params.set("pageToken", list.nextPageToken);
+    } while (true);
+  } catch (e) {
+    if (!(e instanceof Missing)) throw e;
+  }
+  return pick(token);
+}
+export function pick(token: string) {
+  return new Promise<{ id: string; key?: string }>((resolve, reject) => {
     const p = google.picker;
     const view = new p.DocsView(p.ViewId.SPREADSHEETS).setOwnedByMe(false);
     const picker = new p.PickerBuilder()
@@ -95,19 +106,24 @@ export async function locate(token: string) {
       .setTitle("仅选择 Alaska 2027 原始表格")
       .addView(p.ViewId.SPREADSHEETS)
       .addView(view)
-      .setCallback(async (r: { action: string; docs: { id: string }[] }) => {
-        if (r.action === p.Action.CANCEL) return reject(Error("未选择表格"));
-        if (r.action === "error")
-          return reject(
-            Error("文件选择器加载失败，请检查 Picker 设置和浏览器权限"),
-          );
-        if (r.action === p.Action.PICKED) {
-          const id = r.docs?.[0]?.id;
-          if (!id) return reject(Error("未取得表格标识，请重新选择"));
-          if (await matches(id)) resolve(id);
-          else reject(Error("不是指定的旅行表格，未读取内容"));
-        }
-      })
+      .setCallback(
+        async (r: {
+          action: string;
+          docs: { id: string; resourceKey?: string }[];
+        }) => {
+          if (r.action === p.Action.CANCEL) return reject(Error("未选择表格"));
+          if (r.action === "error")
+            return reject(
+              Error("文件选择器加载失败，请检查 Picker 设置和浏览器权限"),
+            );
+          if (r.action === p.Action.PICKED) {
+            const id = r.docs?.[0]?.id;
+            if (!id) return reject(Error("未取得表格标识，请重新选择"));
+            if (await matches(id)) resolve({ id, key: r.docs[0].resourceKey });
+            else reject(Error("不是指定的旅行表格，未读取内容"));
+          }
+        },
+      )
       .build();
     picker.setVisible(true);
   });

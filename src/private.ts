@@ -25,9 +25,15 @@ export type Row = {
 export type Data = { names: string[]; rows: Row[]; ids: Record<Tab, number> };
 type Grid = { rowData?: { values?: Cell[] }[] };
 type Sheet = { properties: { sheetId: number; title: Tab }; data: Grid[] };
+export class Missing extends Error {}
 export class Expired extends Error {}
 export class Uncertain extends Error {}
-export async function request(url: string, token: string, body?: object) {
+export async function request(
+  url: string,
+  token: string,
+  body?: object,
+  resource?: string,
+) {
   const control = new AbortController();
   const timer = setTimeout(() => control.abort(), 25000);
   try {
@@ -38,10 +44,19 @@ export async function request(url: string, token: string, body?: object) {
       signal: control.signal,
       headers: {
         Authorization: "Bearer " + token,
+        ...(resource ? { "X-Goog-Drive-Resource-Keys": resource } : {}),
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
     });
+    if (r.status === 404)
+      throw new Missing(
+        body
+          ? "写入失败，表格不可用（404）。请重新授权并核对记录。"
+          : url.includes("drive/v3")
+            ? "Drive 未找到已授权文件（404）"
+            : "Sheets 暂时无法读取旅行表格（404）",
+      );
     if (r.status === 401) throw new Expired("授权已过期，请重新登录");
     if (r.status === 403)
       throw Error("没有访问权限，请检查账号、编辑权限和 API 配置");
@@ -56,7 +71,7 @@ export async function request(url: string, token: string, body?: object) {
       e instanceof DOMException ||
       e instanceof SyntaxError
     ) {
-      if (body) throw new Uncertain("保存结果未知，请先刷新核对，不要重复提交");
+      if (body) throw new Uncertain("写入结果未知，请先刷新核对，不要重复提交");
       throw Error("网络异常，请稍后刷新");
     }
     throw e;
@@ -125,8 +140,45 @@ export function parse(sheets: Sheet[]): Data {
   }
   return { rows, ids, names };
 }
-export function changes(data: Data, tab: Tab, values: string[], old?: Row) {
+export function changes(
+  data: Data,
+  tab: Tab,
+  values: string[] | null,
+  old?: Row,
+) {
   const sheetId = data.ids[tab];
+  if (values === null) {
+    if (
+      !old ||
+      old.tab !== tab ||
+      old.index < 1 ||
+      old.locked ||
+      !data.rows.some(
+        (r) =>
+          r.index === old.index &&
+          r.tab === tab &&
+          !r.locked &&
+          r.snapshot === old.snapshot,
+      )
+    )
+      throw Error("记录已变化或含公式，请刷新后核对");
+    // Clear only the business cells. Deleting a physical row would shift private settings in I:J.
+    return [
+      {
+        updateCells: {
+          range: {
+            sheetId,
+            startRowIndex: old.index,
+            endRowIndex: old.index + 1,
+            startColumnIndex: 0,
+            endColumnIndex: headers[tab].length,
+          },
+          rows: [],
+          fields: "userEnteredValue",
+        },
+      },
+    ];
+  }
   const cells = values.map((s, i) => ({
     userEnteredValue:
       headers[tab][i] === "Amount"
@@ -160,7 +212,8 @@ export function changes(data: Data, tab: Tab, values: string[], old?: Row) {
         ],
   );
 }
-export function client(id: string, token: string) {
+export function client(id: string, token: string, key?: string) {
+  const resource = key ? id + "/" + key : undefined;
   const url =
     "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(id);
   const q = new URLSearchParams({
@@ -175,14 +228,40 @@ export function client(id: string, token: string) {
   ])
     q.append("ranges", range);
   async function read() {
-    return parse((await request(url + "?" + q, token)).sheets);
+    return parse(
+      (await request(url + "?" + q, token, undefined, resource)).sheets,
+    );
   }
   return {
     read,
+    // Picker access may take a moment to reach Sheets. Never repeat a mutation.
+    async connect(active: () => boolean) {
+      for (const ms of [0, 700, 1800, 3200]) {
+        if (ms) await new Promise((resolve) => setTimeout(resolve, ms));
+        if (!active()) return;
+        try {
+          return await read();
+        } catch (e) {
+          if (!(e instanceof Missing)) throw e;
+        }
+      }
+      if (!active()) return;
+      await request(
+        "https://www.googleapis.com/drive/v3/files/" +
+          encodeURIComponent(id) +
+          "?fields=id&supportsAllDrives=true",
+        token,
+        undefined,
+        resource,
+      );
+      throw new Missing(
+        "Drive 已确认文件，Sheets 仍无法读取（404）。请稍后点刷新。",
+      );
+    },
     async save(
       previous: Data,
       tab: Tab,
-      values: string[],
+      values: string[] | null,
       old?: Row,
       active = () => true,
     ) {
@@ -195,7 +274,7 @@ export function client(id: string, token: string) {
         throw Error("表格配置已变化，请刷新");
       const requests = changes(fresh, tab, values, old);
       if (requests.length)
-        await request(url + ":batchUpdate", token, { requests });
+        await request(url + ":batchUpdate", token, { requests }, resource);
     },
   };
 }

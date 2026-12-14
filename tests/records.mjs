@@ -90,3 +90,27 @@ test("expiry, denied access, unknown write outcome and logout during preflight",
   await assert.rejects(api.save(data, "Accommodation", []), Uncertain);
   assert.equal(writes, 1);
 });
+test("delete only the selected business cells; protect headers and conflicting changes", () => {
+  for (const [i, tab] of Object.keys(headers).entries()) {
+    const sheets = example();
+    sheets[i].data[0] = grid([headers[tab], ["test"]]);
+    const data = parse(sheets);
+    const row = data.rows[0];
+    const [op] = changes(data, tab, null, row);
+    assert.deepEqual(op.updateCells, {
+      range: {
+        sheetId: i,
+        startRowIndex: 1,
+        endRowIndex: 2,
+        startColumnIndex: 0,
+        endColumnIndex: headers[tab].length,
+      },
+      rows: [],
+      fields: "userEnteredValue",
+    });
+    assert.throws(() => changes(data, tab, null, { ...row, index: 0 }));
+    assert.throws(() =>
+      changes(data, tab, null, { ...row, snapshot: "different" }),
+    );
+  }
+});

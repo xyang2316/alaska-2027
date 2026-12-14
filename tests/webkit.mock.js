@@ -50,10 +50,18 @@ await page.route("**/*", async (route) => {
   if (url.includes("sheets.googleapis.com")) {
     assert(url.includes("/spreadsheets/test"));
     reads++;
+    if (reads === 1) return route.fulfill({ status: 404, json: {} });
     if (req.method() === "POST") {
       writes++;
       for (const { appendCells: a, updateCells: u } of req.postDataJSON()
         .requests) {
+        if (u?.range) {
+          const r = u.range;
+          assert.equal(r.endColumnIndex, [6, 7, 5][r.sheetId]);
+          assert.equal(r.endRowIndex, r.startRowIndex + 1);
+          sheets[r.sheetId].data[0].rowData[r.startRowIndex] = { values: [] };
+          continue;
+        }
         const row = (a?.rows ?? u.rows)[0];
         for (const c of row.values)
           c.formattedValue = String(Object.values(c.userEnteredValue)[0]);
@@ -84,6 +92,15 @@ const btn = (name) =>
 const check = async () =>
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 await page.waitForFunction(() => window.google && window.gapi);
+await btn("账单");
+await btn("新增账单");
+await page.getByLabel("消费项目").fill("午餐");
+await page.getByPlaceholder("0.00").fill("12.45");
+await btn("牛仔狐");
+await btn("暂存这一行");
+await page.getByText("午餐").waitFor();
+await check();
+await btn("总览");
 await btn("Google 登录");
 await page.getByText("不是指定的旅行表格", { exact: false }).waitFor();
 assert.equal(reads, 0);
@@ -105,11 +122,13 @@ for (let i = 0; i < 10; i++) {
 }
 await page.locator(".dates button").first().tap();
 await btn("账单");
-await btn("新增账单");
-await check();
-await page.getByLabel("消费项目").fill("午餐");
-await page.getByPlaceholder("0.00").fill("12.45");
-await btn("成员2");
+await btn("确认保存");
+assert.equal(
+  await page
+    .getByRole("button", { name: "成员2" })
+    .getAttribute("aria-pressed"),
+  "true",
+);
 await btn("保存到 Google Sheets");
 await page.locator(".total").getByText("$12.45").waitFor();
 await check();
@@ -146,9 +165,16 @@ await btn("行程");
 await page.getByText("更新客房").waitFor();
 await btn("下一天 ›");
 await page.getByText("今日退房").waitFor();
+await btn("账单");
+page.once("dialog", (d) => d.dismiss());
+await btn("删除");
+assert.equal(writes, 6);
+page.once("dialog", (d) => d.accept());
+await btn("删除");
+await page.locator(".total").getByText("$0.00").waitFor();
 await btn("退出");
 assert.equal(await page.getByText("更新客房").count(), 0);
-assert.equal(writes, 6);
+assert.equal(writes, 7);
 assert(
   await page.evaluate(() => !localStorage.length && !sessionStorage.length),
 );

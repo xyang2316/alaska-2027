@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { authorize, prepare, locate } from "./google";
+import { authorize, prepare, locate, pick } from "./google";
 import {
   client,
   Expired,
+  Missing,
   Uncertain,
   type Data,
   type Row,
@@ -16,6 +17,10 @@ export function useTravel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [blocked, setBlocked] = useState(false);
+  const [drafts, setDrafts] = useState<Row[]>([]);
+  const [session, reset] = useState(0);
+  const [missing, setMissing] = useState(false);
+  const access = useRef("");
   const api = useRef<ReturnType<typeof client> | null>(null);
   const generation = useRef(0),
     timer = useRef(0),
@@ -25,6 +30,10 @@ export function useTravel() {
     ++generation.current;
     window.clearTimeout(timer.current);
     api.current = null;
+    access.current = "";
+    setMissing(false);
+    setDrafts([]);
+    reset((n) => n + 1);
     setData(undefined);
     setOnline(false);
     setBusy(false);
@@ -60,6 +69,7 @@ export function useTravel() {
         if (e instanceof Expired) logout(e.message);
         else {
           if (e instanceof Uncertain) setBlocked(true);
+          if (e instanceof Missing) setMissing(true);
           setMessage(e instanceof Error ? e.message : "连接失败，请重试");
         }
       }
@@ -70,9 +80,12 @@ export function useTravel() {
       }
     }
   }
-  async function load(active: () => boolean) {
-    const next = await api.current!.read();
-    if (active()) {
+  async function load(active: () => boolean, initial = false) {
+    const next = initial
+      ? await api.current!.connect(active)
+      : await api.current!.read();
+    if (active() && next) {
+      setMissing(false);
       setData(next);
       setBlocked(false);
     }
@@ -93,16 +106,17 @@ export function useTravel() {
         () => logout("授权已过期，请重新登录"),
         Math.max(1, token.expires_in - 30) * 1000,
       );
-      const id = await locate(token.access_token);
+      const { id, key } = await locate(token.access_token);
       if (!active()) return;
-      api.current = client(id, token.access_token);
+      access.current = token.access_token;
+      api.current = client(id, token.access_token, key);
       setOnline(true);
-      await load(active);
+      await load(active, true);
     });
   }
   function save(
     tab: Tab,
-    values: string[],
+    values: string[] | null,
     old: Row | undefined,
     close: () => void,
   ) {
@@ -118,10 +132,10 @@ export function useTravel() {
       close();
       try {
         await load(active);
-        if (active()) setMessage("已保存");
+        if (active()) setMessage(values === null ? "已从表格删除" : "已保存");
       } catch (e) {
         if (e instanceof Expired) throw e;
-        throw new Uncertain("已保存，刷新失败，请手动刷新");
+        throw new Uncertain("写入成功，刷新失败，请手动刷新");
       }
     });
   }
@@ -129,6 +143,17 @@ export function useTravel() {
     busy,
     data,
     online,
+    session,
+    drafts,
+    setDrafts,
+    missing,
+    reselect: () =>
+      run(async (active) => {
+        const { id, key } = await pick(access.current);
+        if (!active()) return;
+        api.current = client(id, access.current, key);
+        await load(active, true);
+      }),
     blocked,
     message,
     login,

@@ -96,6 +96,9 @@ function App() {
         {(t.message || t.busy) && (
           <div role="status" className="notice">
             {t.busy ? "正在连接 Google…" : t.message}
+            {t.online && t.missing && !t.busy && (
+              <button onClick={t.reselect}>重新授权原表</button>
+            )}
           </div>
         )}
         {page === 0 ? (
@@ -287,7 +290,11 @@ function App() {
                 </article>
               </>
             ) : (
-              <Records key={page} t={t} expense={page === 3} />
+              <Records
+                key={page + "-" + t.session}
+                t={t}
+                expense={page === 3}
+              />
             )}
           </>
         )}
