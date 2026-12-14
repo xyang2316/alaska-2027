@@ -58,9 +58,12 @@ export function Account({ t }: { t: Travel }) {
 function Person({ name, names }: { name: string; names: string[] }) {
   const i = names.indexOf(name);
   return (
-    <span className="person">
+    <span
+      className="person"
+      aria-label={names === roles ? "成员 " + (i + 1) : undefined}
+    >
       {i >= 0 && <Avatar i={i} size={30} />}
-      {name || "未指定"}
+      {names !== roles && (name || "未指定")}
     </span>
   );
 }
@@ -81,11 +84,12 @@ function People({
         <button
           key={n}
           type="button"
+          aria-label={names === roles ? "成员 " + (i + 1) : undefined}
           aria-pressed={selected === n}
           onClick={() => choose(n)}
         >
           <Avatar i={i} />
-          {n}
+          {names !== roles && n}
           {totals && <b>{usd(totals[i])}</b>}
         </button>
       ))}
@@ -149,7 +153,7 @@ export function Stays({ date, t }: { date: string; t: Travel }) {
       </article>
     ));
 }
-const fallbackNames = ["布偶猫", "狸花猫", "牛仔狐", "墨镜狐"];
+
 type Draft = { tab: Tab; old?: Row };
 function Editor({
   t,
@@ -161,7 +165,7 @@ function Editor({
   close: () => void;
 }) {
   const { tab, old } = draft;
-  const names = t.data?.names ?? fallbackNames;
+  const names = t.data?.names ?? roles;
   const local = old && old.index < 0;
   const [payer, choose] = useState(() =>
     old ? names.indexOf(old.values[2]) : -1,
@@ -308,12 +312,12 @@ function Editor({
 export function Records({ t, expense }: { t: Travel; expense: boolean }) {
   const [filter, select] = useState("");
   const [draft, edit] = useState<Draft>();
-  const names = t.data?.names ?? fallbackNames;
+  const names = t.data?.names ?? roles;
   const pending = t.drafts
     .filter((r) => (r.tab === "Expenses") === expense)
     .map((row) => {
       if (row.tab === "Accommodation") return row;
-      const i = fallbackNames.indexOf(row.values[2]);
+      const i = roles.indexOf(row.values[2]);
       return {
         ...row,
         values: row.values.map((s, k) => (k === 2 && i >= 0 ? names[i] : s)),

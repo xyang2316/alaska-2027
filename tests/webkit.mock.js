@@ -96,7 +96,8 @@ await btn("账单");
 await btn("新增账单");
 await page.getByLabel("消费项目").fill("午餐");
 await page.getByPlaceholder("0.00").fill("12.45");
-await btn("牛仔狐");
+assert.equal((await page.locator(".people").innerText()).trim(), "");
+await btn("成员 3");
 await btn("暂存这一行");
 await page.getByText("午餐").waitFor();
 await check();
@@ -127,7 +128,14 @@ await page.locator(".dates button").first().tap();
 await btn("账单");
 assert.equal(await page.getByRole("button", { name: "加一行" }).count(), 0);
 assert.equal(await page.getByRole("button", { name: "新增账单" }).count(), 1);
-assert.match(await page.locator(".people button").first().innerText(), /成员0/);
+for (const i of roles.keys()) {
+  assert.ok(
+    (await page.locator(".people button").nth(i).innerText()).includes(
+      "成员" + i,
+    ),
+  );
+}
+assert.equal(await page.locator(".pending .person").innerText(), "成员2");
 await btn("确认保存");
 assert.equal(
   await page
@@ -137,6 +145,7 @@ assert.equal(
 );
 await btn("保存到 Google Sheets");
 await page.locator(".total").getByText("$12.45").waitFor();
+assert.equal(await page.locator(".record .person").innerText(), "成员2");
 await check();
 await page.locator(".people button").first().tap();
 await page.getByText("暂无符合条件的记录").waitFor();
