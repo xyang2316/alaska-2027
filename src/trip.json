@@ -1,0 +1,194 @@
+[
+  {
+    "date": "2027-02-18",
+    "city": "Anchorage",
+    "title": "抵达安克雷奇",
+    "image": "14869.jpg",
+    "activities": [
+      {
+        "time": "待定",
+        "name": "抵达 Anchorage",
+        "address": "5000 W International Airport Rd, Anchorage, AK",
+        "url": "https://dot.alaska.gov/anc/"
+      },
+      {
+        "time": "抵达后",
+        "name": "机场租车",
+        "address": "5000 W International Airport Rd, Anchorage, AK",
+        "url": "https://dot.alaska.gov/anc/"
+      },
+      {
+        "time": "取车后",
+        "name": "采购食品和保暖用品"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-19",
+    "city": "Girdwood",
+    "title": "沿海公路与温泉",
+    "image": "14869.jpg",
+    "activities": [
+      {
+        "time": "上午",
+        "name": "Turnagain Arm 海岸风光",
+        "address": "Beluga Point, Seward Hwy, AK"
+      },
+      {
+        "time": "中午",
+        "name": "漫步 Girdwood",
+        "address": "Girdwood, AK"
+      },
+      {
+        "time": "下午",
+        "name": "Alyeska Nordic Spa",
+        "address": "1000 Arlberg Ave, Girdwood, AK",
+        "url": "https://anordicspa.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-20",
+    "city": "Girdwood",
+    "title": "雪山滑雪日",
+    "image": "15515.jpg",
+    "activities": [
+      {
+        "time": "全天",
+        "name": "Alyeska 滑雪",
+        "address": "1000 Arlberg Ave, Girdwood, AK",
+        "url": "https://www.alyeskaresort.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-21",
+    "city": "Girdwood",
+    "title": "雪地探索",
+    "image": "15515.jpg",
+    "activities": [
+      {
+        "time": "可选",
+        "name": "继续滑雪",
+        "address": "1000 Arlberg Ave, Girdwood, AK",
+        "url": "https://www.alyeskaresort.com/"
+      },
+      {
+        "time": "可选",
+        "name": "雪地健行",
+        "address": "Girdwood, AK"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-22",
+    "city": "Anchorage",
+    "title": "返回安克雷奇",
+    "image": "14869.jpg",
+    "activities": [
+      {
+        "time": "可选",
+        "name": "阿拉斯加野生动物保护中心",
+        "address": "Mile 79 Seward Hwy, Portage, AK",
+        "url": "https://alaskawildlife.org/"
+      },
+      {
+        "time": "下午",
+        "name": "返回 Anchorage",
+        "address": "Anchorage, AK"
+      },
+      {
+        "time": "傍晚",
+        "name": "机场还车",
+        "address": "5000 W International Airport Rd, Anchorage, AK",
+        "url": "https://dot.alaska.gov/anc/"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-23",
+    "city": "Fairbanks",
+    "title": "冬季列车北上",
+    "image": "15196.jpg",
+    "activities": [
+      {
+        "time": "待核实",
+        "name": "冬季火车前往 Fairbanks",
+        "address": "411 W 1st Ave, Anchorage, AK",
+        "url": "https://www.alaskarailroad.com/"
+      },
+      {
+        "time": "抵达后",
+        "name": "入住极光住宿"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-24",
+    "city": "Fairbanks",
+    "title": "雪橇犬之旅",
+    "image": "14869.jpg",
+    "activities": [
+      {
+        "time": "上午",
+        "name": "狗拉雪橇"
+      },
+      {
+        "time": "下午",
+        "name": "补充食品和日用品"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-25",
+    "city": "Fairbanks",
+    "title": "冰钓与追光",
+    "image": "15313.jpg",
+    "activities": [
+      {
+        "time": "白天",
+        "name": "冰钓体验"
+      },
+      {
+        "time": "夜间",
+        "name": "极光观测",
+        "address": null,
+        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-26",
+    "city": "Fairbanks",
+    "title": "自由探索",
+    "image": "15196.jpg",
+    "activities": [
+      {
+        "time": "白天",
+        "name": "自由活动或补上因天气取消的行程"
+      },
+      {
+        "time": "晚上",
+        "name": "整理行李"
+      }
+    ]
+  },
+  {
+    "date": "2027-02-27",
+    "city": "Fairbanks",
+    "title": "踏上归途",
+    "image": "14869.jpg",
+    "activities": [
+      {
+        "time": "待定",
+        "name": "前往机场",
+        "address": "6450 Airport Way, Fairbanks, AK",
+        "url": "https://dot.alaska.gov/fai/"
+      },
+      {
+        "time": "待定",
+        "name": "搭机返程"
+      }
+    ]
+  }
+]
