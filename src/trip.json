@@ -7,21 +7,25 @@
     "activities": [
       {
         "time": "待定",
-        "name": "抵达 Anchorage",
+        "name": "抵达安克雷奇",
         "address": "5000 W International Airport Rd, Anchorage, AK",
-        "url": "https://dot.alaska.gov/anc/"
+        "url": "https://dot.alaska.gov/anc/",
+        "nameEn": "Arrive in Anchorage"
       },
       {
         "time": "抵达后",
         "name": "机场租车",
         "address": "5000 W International Airport Rd, Anchorage, AK",
-        "url": "https://dot.alaska.gov/anc/"
+        "url": "https://dot.alaska.gov/anc/",
+        "nameEn": "Pick up the rental car at the airport"
       },
       {
         "time": "取车后",
-        "name": "采购食品和保暖用品"
+        "name": "采购食品和保暖用品",
+        "nameEn": "Shop for groceries and winter gear"
       }
-    ]
+    ],
+    "titleEn": "Arrival in Anchorage"
   },
   {
     "date": "2027-02-19",
@@ -31,21 +35,25 @@
     "activities": [
       {
         "time": "上午",
-        "name": "Turnagain Arm 海岸风光",
-        "address": "Beluga Point, Seward Hwy, AK"
+        "name": "特纳根湾海岸风光",
+        "address": "Beluga Point, Seward Hwy, AK",
+        "nameEn": "Scenic views along Turnagain Arm"
       },
       {
         "time": "中午",
-        "name": "漫步 Girdwood",
-        "address": "Girdwood, AK"
+        "name": "漫步吉尔德伍德",
+        "address": "Girdwood, AK",
+        "nameEn": "Walk around Girdwood"
       },
       {
         "time": "下午",
-        "name": "Alyeska Nordic Spa",
+        "name": "阿列斯卡北欧水疗中心",
         "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://anordicspa.com/"
+        "url": "https://anordicspa.com/",
+        "nameEn": "Alyeska Nordic Spa"
       }
-    ]
+    ],
+    "titleEn": "Coastal Drive & Spa"
   },
   {
     "date": "2027-02-20",
@@ -55,11 +63,13 @@
     "activities": [
       {
         "time": "全天",
-        "name": "Alyeska 滑雪",
+        "name": "阿列斯卡滑雪",
         "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://www.alyeskaresort.com/"
+        "url": "https://www.alyeskaresort.com/",
+        "nameEn": "Skiing at Alyeska Resort"
       }
-    ]
+    ],
+    "titleEn": "Ski Day"
   },
   {
     "date": "2027-02-21",
@@ -71,14 +81,17 @@
         "time": "可选",
         "name": "继续滑雪",
         "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://www.alyeskaresort.com/"
+        "url": "https://www.alyeskaresort.com/",
+        "nameEn": "Another day on the slopes"
       },
       {
         "time": "可选",
         "name": "雪地健行",
-        "address": "Girdwood, AK"
+        "address": "Girdwood, AK",
+        "nameEn": "Winter hiking"
       }
-    ]
+    ],
+    "titleEn": "Winter Adventures"
   },
   {
     "date": "2027-02-22",
@@ -90,20 +103,24 @@
         "time": "可选",
         "name": "阿拉斯加野生动物保护中心",
         "address": "Mile 79 Seward Hwy, Portage, AK",
-        "url": "https://alaskawildlife.org/"
+        "url": "https://alaskawildlife.org/",
+        "nameEn": "Alaska Wildlife Conservation Center"
       },
       {
         "time": "下午",
-        "name": "返回 Anchorage",
-        "address": "Anchorage, AK"
+        "name": "返回安克雷奇",
+        "address": "Anchorage, AK",
+        "nameEn": "Return to Anchorage"
       },
       {
         "time": "傍晚",
         "name": "机场还车",
         "address": "5000 W International Airport Rd, Anchorage, AK",
-        "url": "https://dot.alaska.gov/anc/"
+        "url": "https://dot.alaska.gov/anc/",
+        "nameEn": "Return the rental car at the airport"
       }
-    ]
+    ],
+    "titleEn": "Back to Anchorage"
   },
   {
     "date": "2027-02-23",
@@ -113,15 +130,18 @@
     "activities": [
       {
         "time": "待核实",
-        "name": "冬季火车前往 Fairbanks",
+        "name": "乘冬季列车前往费尔班克斯",
         "address": "411 W 1st Ave, Anchorage, AK",
-        "url": "https://www.alaskarailroad.com/"
+        "url": "https://www.alaskarailroad.com/",
+        "nameEn": "Winter train to Fairbanks"
       },
       {
         "time": "抵达后",
-        "name": "入住极光住宿"
+        "name": "入住极光住宿",
+        "nameEn": "Check in at the aurora lodge"
       }
-    ]
+    ],
+    "titleEn": "Northbound by Train"
   },
   {
     "date": "2027-02-24",
@@ -131,13 +151,16 @@
     "activities": [
       {
         "time": "上午",
-        "name": "狗拉雪橇"
+        "name": "狗拉雪橇",
+        "nameEn": "Dog sledding"
       },
       {
         "time": "下午",
-        "name": "补充食品和日用品"
+        "name": "补充食品和日用品",
+        "nameEn": "Restock groceries and essentials"
       }
-    ]
+    ],
+    "titleEn": "Dog Sledding"
   },
   {
     "date": "2027-02-25",
@@ -147,15 +170,18 @@
     "activities": [
       {
         "time": "白天",
-        "name": "冰钓体验"
+        "name": "冰钓体验",
+        "nameEn": "Ice fishing"
       },
       {
         "time": "夜间",
         "name": "极光观测",
         "address": null,
-        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast"
+        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast",
+        "nameEn": "Northern lights viewing"
       }
-    ]
+    ],
+    "titleEn": "Ice Fishing & Northern Lights"
   },
   {
     "date": "2027-02-26",
@@ -165,13 +191,16 @@
     "activities": [
       {
         "time": "白天",
-        "name": "自由活动或补上因天气取消的行程"
+        "name": "自由活动或补上因天气取消的行程",
+        "nameEn": "Free time or activities postponed by weather"
       },
       {
         "time": "晚上",
-        "name": "整理行李"
+        "name": "整理行李",
+        "nameEn": "Pack for the trip home"
       }
-    ]
+    ],
+    "titleEn": "A Day to Explore"
   },
   {
     "date": "2027-02-27",
@@ -183,12 +212,15 @@
         "time": "待定",
         "name": "前往机场",
         "address": "6450 Airport Way, Fairbanks, AK",
-        "url": "https://dot.alaska.gov/fai/"
+        "url": "https://dot.alaska.gov/fai/",
+        "nameEn": "Head to Fairbanks International Airport"
       },
       {
         "time": "待定",
-        "name": "搭机返程"
+        "name": "搭机返程",
+        "nameEn": "Fly home"
       }
-    ]
+    ],
+    "titleEn": "Journey Home"
   }
 ]

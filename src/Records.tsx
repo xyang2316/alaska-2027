@@ -1,7 +1,7 @@
+import { Address } from "./Address";
 import { useState } from "react";
 import {
   ArrowUpRight,
-  Navigation,
   Plus,
   Pencil,
   Trash2,
@@ -122,14 +122,7 @@ function Details({ row }: { row: Row }) {
       ) : (
         <p>{a[3]}</p>
       )}
-      {address && (
-        <a
-          href={"https://maps.apple.com/?daddr=" + encodeURIComponent(address)}
-        >
-          <Navigation size={16} />
-          {address}
-        </a>
-      )}
+      {address && <Address value={address} key={address} />}
       {/^https?:\/\//i.test(url) && (
         <a href={url} target="_blank" rel="noreferrer">
           <ArrowUpRight size={17} />
@@ -257,6 +250,16 @@ function Editor({
             onChange: (e: { target: { value: string } }) =>
               change(i, e.target.value),
           };
+          if (key === "Address")
+            return (
+              <div key={key}>
+                <label>
+                  地址
+                  <input {...props} />
+                </label>
+                <Address editing key={v[i]} value={v[i]} />
+              </div>
+            );
           if (key.endsWith(" by"))
             return (
               <div key={key}>

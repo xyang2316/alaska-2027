@@ -9,9 +9,9 @@ test("ten consecutive days with local images and timed activities", () => {
   );
   for (const day of trip) {
     assert(existsSync("public/" + day.image));
-    assert(day.activities.length);
+    assert(day.titleEn && day.activities.length);
     for (const a of day.activities) {
-      assert(a.name && a.time);
+      assert(a.name && a.time && a.nameEn);
       if (a.url) assert.equal(new URL(a.url).protocol, "https:");
     }
   }
@@ -21,7 +21,7 @@ test("lodging has no address and public activities only use allowed fields", () 
     if (a.name.includes("住宿")) assert(!a.address);
     assert(
       Object.keys(a).every((k) =>
-        ["time", "name", "address", "url"].includes(k),
+        ["time", "name", "nameEn", "address", "url"].includes(k),
       ),
     );
   }

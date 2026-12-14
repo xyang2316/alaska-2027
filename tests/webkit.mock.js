@@ -86,6 +86,33 @@ await page.route("**/*", async (route) => {
   if (!url.startsWith("http://127.0.0.1")) throw Error(url);
   return route.continue();
 });
+await page.addInitScript(() =>
+  Object.defineProperty(navigator, "clipboard", {
+    value: {
+      writeText: async (text) => {
+        window.lastCopy = text;
+      },
+    },
+  }),
+);
+const sampleAddress = "10 A & B #5, 测试路";
+async function checkAddress(address) {
+  const actions = page.locator(".address").filter({ hasText: address }).first();
+  await actions.getByRole("button", { name: "复制" }).tap();
+  await actions.getByText("已复制").waitFor();
+  assert.equal(await page.evaluate(() => window.lastCopy), address);
+  for (const [label, host, param] of [
+    ["Google 地图", "www.google.com", "destination"],
+    ["Apple 地图", "maps.apple.com", "daddr"],
+  ]) {
+    const url = new URL(
+      await actions.getByRole("link", { name: label }).getAttribute("href"),
+    );
+    assert.equal(url.hostname, host);
+    assert.equal(url.searchParams.get(param), address);
+  }
+  await check();
+}
 await page.goto("http://127.0.0.1:4173/alaska-2027/");
 const btn = (name) =>
   page.getByRole("button", { name, exact: true }).first().tap();
@@ -157,20 +184,24 @@ await page.locator(".total").getByText("$21.01").waitFor();
 await btn("预订");
 await btn("新增住宿");
 await page.getByLabel("住宿名称").fill("测试客房");
+await page.getByLabel("地址").fill(sampleAddress);
 await page.getByLabel("入住日期").fill("2027-02-18");
 await page.getByLabel("退房日期").fill("2027-02-19");
 await btn("保存到 Google Sheets");
 await page.getByText("测试客房").waitFor();
+await checkAddress(sampleAddress);
 await btn("修改");
 await page.getByLabel("住宿名称").fill("更新客房");
 await btn("保存到 Google Sheets");
 await page.getByText("更新客房").waitFor();
 await btn("新增预订");
 await page.getByLabel("预订项目").fill("测试列车");
+await page.getByLabel("地址").fill("Station " + sampleAddress);
 await btn("交通");
 await btn("成员1");
 await btn("保存到 Google Sheets");
 await page.getByText("测试列车").waitFor();
+await checkAddress("Station " + sampleAddress);
 await btn("交通");
 await btn("修改");
 await page.getByLabel("预订项目").fill("更新列车");
@@ -178,6 +209,7 @@ await btn("保存到 Google Sheets");
 await page.getByText("更新列车").waitFor();
 await btn("行程");
 await page.getByText("更新客房").waitFor();
+await checkAddress(sampleAddress);
 await btn("下一天 ›");
 await page.getByText("今日退房").waitFor();
 await btn("账单");

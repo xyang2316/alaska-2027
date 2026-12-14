@@ -618,3 +618,61 @@ h3 {
   height: 52px;
   margin-bottom: 4px;
 }
+.dayEnglish {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.english {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #536e79;
+  margin-top: 3px;
+}
+.activity > div {
+  min-width: 0;
+  flex: 1;
+}
+.addressLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.addressLine p {
+  flex: 1;
+  margin: 7px 0;
+  line-height: 1.4;
+  gap: 5px;
+}
+.addressLine span {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.addressLine button {
+  flex-shrink: 0;
+  font-size: 13px;
+  gap: 4px;
+}
+.directions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.links.directions a {
+  padding: 0 9px;
+  font-size: 13px;
+  gap: 4px;
+  justify-content: center;
+}
+.editor .address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 360px) {
+  .links.directions a {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}

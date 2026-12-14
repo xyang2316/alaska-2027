@@ -1,3 +1,4 @@
+import { Address } from "./Address";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -10,12 +11,10 @@ import {
   Users,
   ChevronRight,
   ArrowUpRight,
-  MapPin,
   PlaneLanding,
   TrainFront,
   Snowflake,
   ArrowRight,
-  Navigation,
 } from "lucide-react";
 import trip from "./trip.json";
 import { Account, Records, Squad, Stays } from "./Records";
@@ -231,30 +230,20 @@ function App() {
                   >
                     DAY {String(day + 1).padStart(2, "0")}　/　{current.city}
                     <h2>{current.title}</h2>
+                    <div className="dayEnglish" lang="en">
+                      {current.titleEn}
+                    </div>
                   </div>
                   {current.activities.map((a) => (
                     <div className="activity" key={a.name}>
                       <time>{a.time}</time>
                       <div>
                         <b>{a.name}</b>
-                        {a.address && (
-                          <p>
-                            <MapPin size={15} />
-                            {a.address}
-                          </p>
-                        )}
+                        <div lang="en" className="english">
+                          {a.nameEn}
+                        </div>
+                        {a.address && <Address value={a.address} />}
                         <div className="links">
-                          {a.address && (
-                            <a
-                              href={
-                                "https://maps.apple.com/?daddr=" +
-                                encodeURIComponent(a.address)
-                              }
-                            >
-                              <Navigation size={15} />
-                              导航
-                            </a>
-                          )}
                           {a.url && (
                             <a href={a.url}>
                               <ArrowUpRight size={16} />
