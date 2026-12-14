@@ -171,7 +171,8 @@ function App() {
                     <button
                       key={d.date}
                       aria-pressed={day === i}
-                      onClick={() => setDay(i)}
+                      aria-label={d.date}
+                      onClick={() => go(1, i)}
                     >
                       周{"日一二三四五六"[new Date(d.date).getUTCDay()]}
                       <b>{d.date.slice(-2)}</b>

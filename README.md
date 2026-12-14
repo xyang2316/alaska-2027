@@ -32,3 +32,10 @@ npm run dev
 - [14869](https://images.unsplash.com/photo-1486911278844-a81c5267e227)
 - [15196](https://images.unsplash.com/photo-1519681393784-d120267933ba)
 - [15515](https://images.unsplash.com/photo-1551524559-8af4e6624178)
+
+## 发布验证与故障排查
+
+- PR 只运行 build，包含测试、TypeScript 检查和生产构建。单独检查类型可运行 `npx tsc --noEmit`。
+- 合并到 main 后，在 [Pages 运行记录](https://github.com/xyang2316/alaska-2027/actions/workflows/pages.yml) 确认 build 和 publish 均成功。publish 只部署 dist。
+- 若 publish 提示 404 或站点未启用，请仓库管理员打开 [Pages 设置](https://github.com/xyang2316/alaska-2027/settings/pages)，选择 GitHub Actions，再从 main 手动运行 Pages。
+- 打开发布任务给出的网址，刷新并确认图片加载正常。用 iPhone Safari 横竖屏依次点按五个导航项和十个日期，检查选中日期与当天活动一致，滚到底部时最后一项可见且可点按。
