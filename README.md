@@ -27,6 +27,11 @@ npm run dev
 
 ## 开启 Google 登录
 
+正式站已配置公开浏览器参数。首次使用请在 Safari 直接打开 [Alaska 2027](https://xyang2316.github.io/alaska-2027/)，点 Google 登录，使用有权限的测试账号，只选择指定原表。若提示 Cookie 或弹窗被阻止，请按 Google 页面提示允许本次访问。选错文件时应用会拒绝读取，Google 仍可能向此应用授予所选文件的访问权，可从 Google 账号第三方连接撤销后重选。
+
+维护配置时遵循以下步骤。仓库使用分支根目录发布，Actions 运行测试和构建一致性检查。浏览器 Key 来自 public/google.json，请在 Google Cloud 以网站来源及 Picker API 双重限制它。此文件不可存放服务器密钥。
+
+
 未配置时仍可使用总览、十天行程和本机清单。四人共用同一套 Web 配置，各自用有权限的 Google 账号登录。无需服务器或付费服务。
 
 1. 进入 [Google Cloud Console](https://console.cloud.google.com/)，选择一个专用于本应用的项目。记下 **Project number**（纯数字，并非项目 ID）。以下 API、OAuth 客户端和 Key 均使用该项目。

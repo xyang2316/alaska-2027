@@ -1,5 +1,6 @@
 import { config } from "./config";
 import { request } from "./private";
+const fileScope = "https://www.googleapis.com/auth/drive.file";
 const digest =
   "ea47f3dab1674f4a788a8890b3e6e82555e758a49e2f33ab8b3640035cd99275";
 async function matches(id: string) {
@@ -45,10 +46,20 @@ export function authorize() {
       google.accounts.oauth2
         .initTokenClient({
           client_id: config.clientId,
-          scope: "https://www.googleapis.com/auth/drive.file",
+          scope: fileScope,
           include_granted_scopes: false,
-          callback: (r: { access_token: string; expires_in: number }) =>
-            r.access_token ? resolve(r) : fail(),
+          callback: (r: {
+            access_token: string;
+            expires_in: number;
+            scope?: string;
+          }) => {
+            if (!r.access_token) return fail();
+            if (!r.scope?.split(/\s+/).includes(fileScope))
+              return reject(
+                Error("请允许访问通过本应用选择的文件，才能读取旅行表格"),
+              );
+            resolve(r);
+          },
           error_callback: fail,
         })
         .requestAccessToken({ prompt: "select_account" });
@@ -79,13 +90,20 @@ export async function locate(token: string) {
       .setDeveloperKey(config.pickerKey)
       .setAppId(config.projectNumber)
       .setOAuthToken(token)
-      .setTitle("请选择 Alaska 2027 的原始表格")
+      .setLocale("zh-CN")
+      .setOrigin(window.location.origin)
+      .setTitle("仅选择 Alaska 2027 原始表格")
       .addView(p.ViewId.SPREADSHEETS)
       .addView(view)
       .setCallback(async (r: { action: string; docs: { id: string }[] }) => {
-        if (r.action === p.Action.CANCEL) reject(Error("未选择表格"));
+        if (r.action === p.Action.CANCEL) return reject(Error("未选择表格"));
+        if (r.action === "error")
+          return reject(
+            Error("文件选择器加载失败，请检查 Picker 设置和浏览器权限"),
+          );
         if (r.action === p.Action.PICKED) {
-          const id = r.docs[0].id;
+          const id = r.docs?.[0]?.id;
+          if (!id) return reject(Error("未取得表格标识，请重新选择"));
           if (await matches(id)) resolve(id);
           else reject(Error("不是指定的旅行表格，未读取内容"));
         }

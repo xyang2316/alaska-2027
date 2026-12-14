@@ -7,7 +7,7 @@ const page = await browser.newPage({
   hasTouch: true,
   viewport: { width: 375, height: 812 },
 });
-page.setDefaultTimeout(4200);
+page.setDefaultTimeout(15000);
 page.on("pageerror", console.error);
 const grid = (rows) => ({
   rowData: rows.map((row) => ({
@@ -21,7 +21,8 @@ const sheets = Object.entries(headers).map(([title, h], sheetId) => ({
   properties: { title, sheetId },
   data: [grid([h]), grid(roles.map((k, i) => [k, "成员" + i]))],
 }));
-let writes = 0;
+let writes = 0,
+  reads = 0;
 await page.route("**/*", async (route) => {
   const req = route.request(),
     url = req.url();
@@ -33,13 +34,22 @@ await page.route("**/*", async (route) => {
     });
   if (url.includes("accounts.google.com"))
     return js(
-      "window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:'test',expires_in:3600})})}}}",
+      "window.google={accounts:{oauth2:{initTokenClient:({callback,scope,include_granted_scopes})=>({requestAccessToken:()=>callback(scope==='https://www.googleapis.com/auth/drive.file'&&!include_granted_scopes?{access_token:'test',scope,expires_in:3600}:{})})}}}",
     );
   if (url.includes("apis.google.com/js/"))
-    return js("window.gapi={load:(_,o)=>o.callback()}");
+    return js(`window.gapi={load:(_,o)=>{window.google.picker={
+ ViewId:{SPREADSHEETS:"sheets"}, Action:{PICKED:"picked", CANCEL:"cancel"},DocsView:class{setOwnedByMe(){return this}},
+ PickerBuilder:class{
+ setDeveloperKey(){return this} setAppId(){return this} setOAuthToken(){return this}
+ setLocale(){return this} setOrigin(){return this} setTitle(){return this} addView(){return this} setCallback(cb){this.cb=cb;return this}
+ build(){return this} setVisible(){this.cb({action:"picked",docs:[{id:window.pick||"wrong"}]})}
+ }
+ };o.callback()}}`);
   if (url.includes("drive/v3"))
-    return route.fulfill({ json: { files: [{ id: "test" }] } });
+    return route.fulfill({ json: { files: [{ id: "unrelated" }] } });
   if (url.includes("sheets.googleapis.com")) {
+    assert(url.includes("/spreadsheets/test"));
+    reads++;
     if (req.method() === "POST") {
       writes++;
       for (const { appendCells: a, updateCells: u } of req.postDataJSON()
@@ -74,6 +84,10 @@ const btn = (name) =>
 const check = async () =>
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
 await page.waitForFunction(() => window.google && window.gapi);
+await btn("Google 登录");
+await page.getByText("不是指定的旅行表格", { exact: false }).waitFor();
+assert.equal(reads, 0);
+await page.evaluate(() => (window.pick = "test"));
 await btn("Google 登录");
 await page.getByText("成员0").waitFor();
 await btn("行程");
@@ -113,19 +127,28 @@ await page.getByLabel("入住日期").fill("2027-02-18");
 await page.getByLabel("退房日期").fill("2027-02-19");
 await btn("保存到 Google Sheets");
 await page.getByText("测试客房").waitFor();
+await btn("修改");
+await page.getByLabel("住宿名称").fill("更新客房");
+await btn("保存到 Google Sheets");
+await page.getByText("更新客房").waitFor();
 await btn("新增预订");
 await page.getByLabel("预订项目").fill("测试列车");
 await btn("交通");
 await btn("成员1");
 await btn("保存到 Google Sheets");
 await page.getByText("测试列车").waitFor();
+await btn("交通");
+await btn("修改");
+await page.getByLabel("预订项目").fill("更新列车");
+await btn("保存到 Google Sheets");
+await page.getByText("更新列车").waitFor();
 await btn("行程");
-await page.getByText("测试客房").waitFor();
+await page.getByText("更新客房").waitFor();
 await btn("下一天 ›");
 await page.getByText("今日退房").waitFor();
 await btn("退出");
-assert.equal(await page.getByText("测试客房").count(), 0);
-assert.equal(writes, 4);
+assert.equal(await page.getByText("更新客房").count(), 0);
+assert.equal(writes, 6);
 assert(
   await page.evaluate(() => !localStorage.length && !sessionStorage.length),
 );
