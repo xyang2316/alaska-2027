@@ -92,13 +92,12 @@ function People({
     </div>
   );
 }
-export function Squad({ t }: { t: Travel }) {
+export function Squad() {
   return (
     <div className="squad">
       {roles.map((role, i) => (
         <div key={role}>
           <Avatar i={i} size={54} />
-          {t.data?.names[i]}
         </div>
       ))}
     </div>

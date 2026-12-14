@@ -106,7 +106,10 @@ await page.getByText("不是指定的旅行表格", { exact: false }).waitFor();
 assert.equal(reads, 0);
 await page.evaluate(() => (window.pick = "test"));
 await btn("Google 登录");
-await page.getByText("成员0").waitFor();
+await page.getByText("退出", { exact: true }).waitFor();
+await page.locator(".notice").waitFor({ state: "hidden" });
+assert.equal(await page.locator(".squad svg").count(), 4);
+assert.equal((await page.locator(".squad").innerText()).trim(), "");
 await btn("行程");
 for (let i = 0; i < 10; i++) {
   await page.locator(".dates button").nth(i).tap();
@@ -124,6 +127,7 @@ await page.locator(".dates button").first().tap();
 await btn("账单");
 assert.equal(await page.getByRole("button", { name: "加一行" }).count(), 0);
 assert.equal(await page.getByRole("button", { name: "新增账单" }).count(), 1);
+assert.match(await page.locator(".people button").first().innerText(), /成员0/);
 await btn("确认保存");
 assert.equal(
   await page

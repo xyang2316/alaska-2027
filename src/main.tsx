@@ -132,7 +132,7 @@ function App() {
             </header>
             <div className="row crew">
               <h2>旅行小队</h2>
-              <Squad t={t} />
+              <Squad />
             </div>
             <div className="row">
               <h2>旅行路线</h2>
