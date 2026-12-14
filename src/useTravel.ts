@@ -15,6 +15,12 @@ export function useTravel() {
   const [data, setData] = useState<Data>();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState("");
+  useEffect(() => {
+    if (!success) return;
+    const timeout = window.setTimeout(() => setSuccess(""), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [success]);
   const [message, setMessage] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [drafts, setDrafts] = useState<Row[]>([]);
@@ -38,6 +44,7 @@ export function useTravel() {
     setOnline(false);
     setBusy(false);
     lock.current = false;
+    setSuccess("");
     setMessage(note);
     setBlocked(false);
   }
@@ -74,6 +81,7 @@ export function useTravel() {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setSuccess("");
     setMessage("");
     const version = generation.current;
     const active = () => version === generation.current;
@@ -151,7 +159,7 @@ export function useTravel() {
       close();
       try {
         await load(active);
-        if (active()) setMessage(values === null ? "已从表格删除" : "已保存");
+        if (active()) setSuccess(values === null ? "已从表格删除" : "已保存");
       } catch (e) {
         if (e instanceof Expired) throw e;
         throw new Uncertain("写入成功，刷新失败，请手动刷新");
@@ -174,12 +182,16 @@ export function useTravel() {
         await load(active, true);
       }),
     blocked,
-    message,
+    message: message || success,
+    dismissSuccess: () => setSuccess(""),
     login,
     save,
     logout: () => logout(),
     refresh: () => run(load),
-    clear: () => setMessage(""),
+    clear: () => {
+      setMessage("");
+      setSuccess("");
+    },
   };
 }
 export type Travel = ReturnType<typeof useTravel>;

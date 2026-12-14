@@ -65,6 +65,7 @@ function App() {
   const [packed, setPacked] = useState(load);
   const [failed, setFailed] = useState(false);
   function go(p: number, index = day) {
+    t.dismissSuccess();
     setPage(p);
     setDay(index);
     window.scrollTo(0, 0);
