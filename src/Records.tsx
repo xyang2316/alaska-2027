@@ -514,14 +514,6 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
               </div>
             );
           })}
-          <button
-            className="addline"
-            onClick={() => open({ tab: expense ? "Expenses" : "Bookings" })}
-            disabled={t.busy || t.blocked}
-          >
-            <Plus size={18} />
-            加一行
-          </button>
         </>
       )}
     </>

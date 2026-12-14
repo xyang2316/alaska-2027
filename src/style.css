@@ -599,13 +599,7 @@ h3 {
   font-size: 12px;
   margin: 3px 0;
 }
-.addline {
-  width: 100%;
-  justify-content: center;
-  border: 1px dashed #82afa5;
-  border-radius: 12px;
-  margin: 12px auto;
-}
+
 .recordControls {
   display: flex;
   gap: 16px;

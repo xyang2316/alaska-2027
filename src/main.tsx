@@ -315,3 +315,13 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+
+// The production Pages entry has a public/ base. Vite preview uses dist/ directly.
+if (
+  "serviceWorker" in navigator &&
+  new URL(document.baseURI).pathname === "/alaska-2027/public/"
+) {
+  navigator.serviceWorker.register("/alaska-2027/sw.js").catch(() => {
+    console.warn("离线行程暂不可用");
+  });
+}

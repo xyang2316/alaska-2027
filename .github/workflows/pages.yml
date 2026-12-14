@@ -20,5 +20,5 @@ jobs:
       - run: npm run build
       - name: Verify committed Pages files
         run: |
-          git diff --exit-code -- index.html assets
-          test -z "$(git ls-files --others --exclude-standard assets index.html)"
+          git diff --exit-code -- index.html assets sw.js
+          test -z "$(git ls-files --others --exclude-standard assets index.html sw.js)"

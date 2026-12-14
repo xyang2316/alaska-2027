@@ -122,6 +122,8 @@ for (let i = 0; i < 10; i++) {
 }
 await page.locator(".dates button").first().tap();
 await btn("账单");
+assert.equal(await page.getByRole("button", { name: "加一行" }).count(), 0);
+assert.equal(await page.getByRole("button", { name: "新增账单" }).count(), 1);
 await btn("确认保存");
 assert.equal(
   await page

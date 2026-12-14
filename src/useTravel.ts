@@ -42,18 +42,33 @@ export function useTravel() {
     setBlocked(false);
   }
   useEffect(() => {
-    settings()
-      .then(async (yes) => {
-        if (yes) {
-          setEnabled(true);
-          await prepare();
-          setReady(true);
-        }
-      })
-      .catch((e) => setMessage(e.message));
+    let loaded = false;
+    const offline = "离线模式 · 可查看行程，联网后再同步";
+    const init = () =>
+      settings()
+        .then(async (yes) => {
+          if (yes) {
+            setEnabled(true);
+            await prepare();
+            loaded = true;
+            setMessage((old) => (old === offline ? "" : old));
+            setReady(true);
+          }
+        })
+        .catch((e) =>
+          setMessage(navigator.onLine ? "登录加载失败，请联网后重试" : offline),
+        );
+    const retry = () => {
+      if (!loaded) void init();
+    };
+    retry();
+    window.addEventListener("online", retry);
     const hide = () => logout();
     window.addEventListener("pagehide", hide);
-    return () => window.removeEventListener("pagehide", hide);
+    return () => {
+      window.removeEventListener("online", retry);
+      window.removeEventListener("pagehide", hide);
+    };
   }, []);
   async function run(operation: (active: () => boolean) => Promise<void>) {
     if (lock.current) return;
@@ -91,6 +106,10 @@ export function useTravel() {
     }
   }
   function login() {
+    if (!navigator.onLine) {
+      setMessage("离线模式 · 可查看行程，联网后再同步");
+      return;
+    }
     if (!enabled) {
       setMessage("Google 登录尚未配置，公开行程可照常查看。");
       return;

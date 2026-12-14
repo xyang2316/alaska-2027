@@ -1,0 +1,15 @@
+{
+  "id": "/alaska-2027/",
+  "name": "Alaska 2027",
+  "short_name": "Alaska 2027",
+  "lang": "zh-CN",
+  "start_url": "/alaska-2027/",
+  "scope": "/alaska-2027/",
+  "display": "standalone",
+  "theme_color": "#153b39",
+  "background_color": "#f6f8f5",
+  "icons": [
+    {"src":"icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}
