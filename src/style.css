@@ -676,3 +676,21 @@ h3 {
     font-size: 12px;
   }
 }
+header .aurora {
+  background: #0c263f94;
+  box-shadow: inset 0 0 0 1px #c1fff328;
+  color: #e0fff8;
+  padding: 7px 11px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+@media (max-width: 370px) {
+  header .aurora {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  header strong {
+    gap: 4px;
+    letter-spacing: 0.6px;
+  }
+}

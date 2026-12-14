@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   PlaneLanding,
   TrainFront,
-  Snowflake,
   ArrowRight,
 } from "lucide-react";
 import trip from "./trip.json";
@@ -113,13 +112,44 @@ function App() {
                 <strong>
                   <MountainSnow size={29} /> WINTER TRIP
                 </strong>
-                <small>
-                  <Snowflake size={15} />
-                  {left > 0
-                    ? "距出发 " + left + " 天"
-                    : left <= -trip.length
-                      ? "旅行已结束"
-                      : "旅行中"}
+                <small className="aurora" lang="en">
+                  <svg
+                    width="23"
+                    height="19"
+                    viewBox="0 0 26 22"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="curtain" x1="0" y1="0" x2="0" y2="1">
+                        <stop stopColor="#bbacff" stopOpacity=".1" />
+                        <stop
+                          offset=".6"
+                          stopColor="#79ddfa"
+                          stopOpacity=".65"
+                        />
+                        <stop offset="1" stopColor="#76ffc6" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      fill="url(#curtain)"
+                      d="M1 6Q8 0 14 4T25 1L25 10Q20 18 13 14T1 19Z"
+                    />
+                    <path
+                      stroke="#a3ffdc"
+                      strokeWidth="1.5"
+                      fill="none"
+                      strokeLinecap="round"
+                      d="M1 19Q6 10 13 14T25 10"
+                    />
+                    <path fill="#fff" d="M7 2L8 5L11 6L8 7L7 10L6 7L3 6L6 5Z" />
+                  </svg>
+                  {left > 1
+                    ? "Alaska in " + left + " days"
+                    : left === 1
+                      ? "Alaska tomorrow"
+                      : left <= -trip.length
+                        ? "Trip complete"
+                        : "In Alaska"}
                 </small>
               </div>
               <h1>
