@@ -8,6 +8,7 @@ export type Tab = keyof typeof headers;
 export const tabs = Object.keys(headers) as Tab[];
 export type Cell = {
   userEnteredValue?: {
+    boolValue?: boolean;
     formulaValue?: string;
     numberValue?: number;
     stringValue?: string;
@@ -212,6 +213,38 @@ export function changes(
         ],
   );
 }
+export type Grocery = {
+  index: number;
+  item: string;
+  bought: boolean;
+  sheetId: number;
+  locked: boolean;
+};
+export function groceries(sheet: Sheet): Grocery[] {
+  const rows = sheet?.data?.[0]?.rowData ?? [];
+  const header = rows[0]?.values;
+  if (
+    header?.[0]?.formattedValue !== "Item" ||
+    header?.[1]?.formattedValue !== "Bought"
+  )
+    throw Error("请检查 Shopping 表头");
+  return rows.flatMap(({ values }, index) => {
+    const item = values?.[0]?.formattedValue?.trim();
+    if (!index || !item) return [];
+    const check = values?.[1]?.userEnteredValue;
+    return [
+      {
+        index,
+        item,
+        bought: check?.boolValue === true,
+        sheetId: sheet.properties.sheetId ?? 0,
+        locked:
+          !!values?.[0]?.userEnteredValue?.formulaValue ||
+          (!!check && check.boolValue === undefined),
+      },
+    ];
+  });
+}
 export function client(id: string, token: string, key?: string) {
   const resource = key ? id + "/" + key : undefined;
   const url =
@@ -232,7 +265,76 @@ export function client(id: string, token: string, key?: string) {
       (await request(url + "?" + q, token, undefined, resource)).sheets,
     );
   }
+  async function shopping(
+    change: string | Grocery | undefined,
+    active: () => boolean,
+  ) {
+    const query = new URLSearchParams({
+      ranges: "Shopping!A:B",
+      fields:
+        "sheets(properties(sheetId),data(rowData(values(formattedValue,userEnteredValue))))",
+    });
+    const get = async () =>
+      (await request(url + "?" + query, token, undefined, resource)).sheets[0];
+    const sheet = await get();
+    const items = groceries(sheet);
+    if (!change || !active()) return items;
+    const sheetId = sheet.properties.sheetId ?? 0;
+    let edit;
+    if (typeof change === "string") {
+      if (items.some((g) => !g.bought && g.item === change))
+        throw Error("待购清单已有这件商品");
+      edit = {
+        appendCells: {
+          sheetId,
+          rows: [
+            {
+              values: [
+                { userEnteredValue: { stringValue: change } },
+                {
+                  userEnteredValue: { boolValue: false },
+                  dataValidation: {
+                    condition: { type: "BOOLEAN" },
+                    strict: true,
+                    showCustomUi: true,
+                  },
+                },
+              ],
+            },
+          ],
+          fields: "userEnteredValue,dataValidation",
+        },
+      };
+    } else {
+      const fresh = items.find((i) => i.index === change.index);
+      if (
+        !fresh ||
+        fresh.locked ||
+        fresh.sheetId !== change.sheetId ||
+        fresh.item !== change.item
+      )
+        throw Error("商品已变动，请刷新清单");
+      if (fresh.bought !== change.bought) return items;
+      edit = {
+        updateCells: {
+          start: { sheetId, rowIndex: fresh.index, columnIndex: 1 },
+          rows: [
+            { values: [{ userEnteredValue: { boolValue: !fresh.bought } }] },
+          ],
+          fields: "userEnteredValue",
+        },
+      };
+    }
+    await request(url + ":batchUpdate", token, { requests: [edit] }, resource);
+    try {
+      return groceries(await get());
+    } catch (e) {
+      if (e instanceof Expired) throw e;
+      throw new Uncertain("已保存，请刷新核对采购清单");
+    }
+  }
   return {
+    shopping,
     read,
     // Picker access may take a moment to reach Sheets. Never repeat a mutation.
     async connect(active: () => boolean) {

@@ -761,3 +761,43 @@ header .aurora {
   color: #09675f;
   font-size: 14px;
 }
+.groceries {
+  padding: 16px;
+}
+.groceries form {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.groceries form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #bfd4d4;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+.groceries form button {
+  width: auto;
+  margin: 0;
+  padding: 0 12px;
+  gap: 4px;
+}
+.groceries label {
+  padding: 13px 0;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.groceries label input {
+  flex-shrink: 0;
+}
+.groceries input:checked + span {
+  text-decoration: line-through;
+  color: #627880;
+}
+.groceries > small {
+  margin-top: 12px;
+  color: #60768a;
+}

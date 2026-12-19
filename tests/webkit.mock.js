@@ -21,6 +21,11 @@ const sheets = Object.entries(headers).map(([title, h], sheetId) => ({
   properties: { title, sheetId },
   data: [grid([h]), grid(roles.map((k, i) => [k, "成员" + i]))],
 }));
+const shopping = {
+  properties: { title: "Shopping", sheetId: 3 },
+  data: [grid([["Item", "Bought"]])],
+};
+sheets.push(shopping);
 let writes = 0,
   reads = 0;
 let upgrade = false,
@@ -59,6 +64,8 @@ await page.route("**/*", async (route) => {
     return route.fulfill({ json: { files: [{ id: "unrelated" }] } });
   if (url.includes("sheets.googleapis.com")) {
     assert(url.includes("/spreadsheets/test"));
+    if (new URL(url).searchParams.get("ranges") === "Shopping!A:B")
+      return route.fulfill({ json: { sheets: [shopping] } });
     reads++;
     if (reads === 1) return route.fulfill({ status: 404, json: {} });
     if (req.method() === "POST") {
@@ -267,6 +274,20 @@ await btn("删除");
 await page.locator(".total").getByText("$0.00").waitFor();
 await page.getByText("已从表格删除", { exact: true }).waitFor();
 await page.locator(".notice").waitFor({ state: "hidden", timeout: 3500 });
+await btn("清单");
+await page.getByText("还没有商品，添加第一件吧。").waitFor();
+await page.getByLabel("采购商品").fill("测试采购");
+await btn("添加");
+const grocery = page.getByRole("checkbox", { name: "测试采购" });
+await grocery.waitFor();
+await check();
+await grocery.tap();
+await page.getByText("待买 0 / 1").waitFor();
+await grocery.tap();
+await page.getByText("待买 1 / 1").waitFor();
+shopping.data[0].rowData[1].values[1].userEnteredValue.boolValue = true;
+await grocery.tap();
+await page.getByText("待买 0 / 1").waitFor();
 await btn("总览");
 await btn("检查更新");
 await page.getByText("已是最新版本").waitFor();
@@ -286,7 +307,7 @@ await page.getByText("更新客房").waitFor();
 assert.ok(reads > before);
 await btn("退出");
 assert.equal(await page.getByText("更新客房").count(), 0);
-assert.equal(writes, 7);
+assert.equal(writes, 10);
 assert(
   await page.evaluate(() => !localStorage.length && !sessionStorage.length),
 );

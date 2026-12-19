@@ -6,6 +6,7 @@ import {
   Missing,
   Uncertain,
   type Data,
+  type Grocery,
   type Row,
   type Tab,
 } from "./private";
@@ -29,6 +30,8 @@ export function useTravel(take: () => Handoff | undefined) {
       session.until - Date.now(),
     );
   }
+  const shoppingRevision = useRef(0);
+  const [shopping, setShopping] = useState<Grocery[]>();
   const [enabled, setEnabled] = useState(false);
   const [data, setData] = useState<Data>();
   const [ready, setReady] = useState(false);
@@ -60,6 +63,8 @@ export function useTravel(take: () => Handoff | undefined) {
     setDrafts([]);
     reset((n) => n + 1);
     setData(undefined);
+    setShopping(undefined);
+    shoppingRevision.current = 0;
     setOnline(false);
     setBusy(false);
     lock.current = false;
@@ -104,6 +109,7 @@ export function useTravel(take: () => Handoff | undefined) {
   }, []);
   async function run(operation: (active: () => boolean) => Promise<void>) {
     if (lock.current) return;
+    if (shoppingRevision.current) shoppingRevision.current++;
     lock.current = true;
     setBusy(true);
     setSuccess("");
@@ -188,6 +194,31 @@ export function useTravel(take: () => Handoff | undefined) {
     });
   }
   return {
+    shopping,
+    async pollShopping() {
+      if (!api.current || lock.current || !data || blocked) return;
+      const revision = ++shoppingRevision.current;
+      const session = generation.current;
+      const active = () =>
+        session === generation.current && revision === shoppingRevision.current;
+      try {
+        const list = await api.current.shopping(undefined, active);
+        if (active()) setShopping(list);
+      } catch (e) {
+        if (!active()) return;
+        if (e instanceof Expired) logout(e.message);
+        else setMessage("采购同步失败，请点刷新重试");
+      }
+    },
+    syncShopping: (change?: string | Grocery, done?: () => void) =>
+      run(async (active) => {
+        if (!api.current || !data || blocked) return;
+        const list = await api.current.shopping(change, active);
+        if (active()) {
+          setShopping(list);
+          done?.();
+        }
+      }),
     handoff: () => auth.current,
     busy,
     data,
@@ -209,7 +240,14 @@ export function useTravel(take: () => Handoff | undefined) {
     login,
     save,
     logout: () => logout(),
-    refresh: () => run(load),
+    refresh: () =>
+      run(async (active) => {
+        await load(active);
+        if (active() && shoppingRevision.current && api.current) {
+          const list = await api.current.shopping(undefined, active);
+          if (active()) setShopping(list);
+        }
+      }),
     clear: () => {
       setMessage("");
       setSuccess("");

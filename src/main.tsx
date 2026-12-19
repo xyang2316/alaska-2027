@@ -1,3 +1,4 @@
+import { Shopping } from "./Shopping";
 import { Address } from "./Address";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -374,6 +375,8 @@ function App({ take }: { take: () => Handoff | undefined }) {
               </>
             ) : page === 4 ? (
               <>
+                <Shopping key={t.session} t={t} />
+                <h3>个人打包</h3>
                 <p>
                   已准备 {packed.length} / {items.length} ·{" "}
                   {failed ? "无法保存，刷新后将丢失" : "仅保存在当前浏览器"}
