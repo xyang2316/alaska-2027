@@ -130,9 +130,10 @@ export function Squad() {
 function recordDisplay(row: Row, names: string[]) {
   const notes = row.values.at(-1) ?? "";
   if (row.tab !== "Accommodation") return { person: row.values[2], notes };
-  const tag = /^录入人[：:]([^\r\n]+)(?:\r?\n|$)/.exec(notes);
+  const tag = /^\s*录入人[ \t]*[：:]([^\r\n]+)(?:\r?\n|\r|$)/.exec(notes);
   const person = tag?.[1].trim();
-  if (!tag || !person || !names.includes(person)) return { person: null, notes };
+  if (!tag || !person || !names.includes(person))
+    return { person: null, notes };
   return { person, notes: notes.slice(tag[0].length) };
 }
 
@@ -174,6 +175,7 @@ function Editor({
 }) {
   const { tab, old } = draft;
   const names = t.data?.names ?? roles;
+  const stay = old?.tab === "Accommodation" ? recordDisplay(old, names) : null;
   const local = old && old.index < 0;
   const [payer, choose] = useState(() =>
     old ? names.indexOf(old.values[2]) : -1,
@@ -188,6 +190,7 @@ function Editor({
           : "");
       if (tab === "Bookings" && i === 1)
         s = s.replace(/^\[(交通|活动)\]\s*/, "");
+      if (key === "Notes" && stay) return stay.notes;
       if (key === "Amount") s = s.replace(/[$,]/g, "");
       return s;
     }),
@@ -204,6 +207,16 @@ function Editor({
       onSubmit={(e) => {
         e.preventDefault();
         const values = v.map((s) => s.trim());
+        if (stay?.person && old) {
+          const raw = old.values[5];
+          const prefix = raw.slice(0, raw.length - stay.notes.length);
+          values[5] =
+            v[5] === stay.notes
+              ? raw
+              : prefix +
+                (values[5] && !/[\r\n]$/.test(prefix) ? "\n" : "") +
+                values[5];
+        }
         if (tab !== "Accommodation" && payer >= 0) values[2] = names[payer];
         if (tab === "Accommodation" && values[3] <= values[2])
           return fail("退房日期应晚于入住日期");
@@ -258,6 +271,7 @@ function Editor({
             ))}
           </div>
         )}
+        {stay?.person && <Person name={stay.person} names={names} />}
         {headers[tab].map((key, i) => {
           const date = ["Date", "Check-in", "Check-out"].includes(key);
           const props = {

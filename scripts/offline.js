@@ -43,7 +43,7 @@ self.addEventListener("fetch", (event) => {
         if (cached) return cached;
       }
       try {
-        return await fetch(request);
+        return await fetch(request, home ? { cache: "no-cache" } : {});
       } catch (error) {
         return (await cache.match(root)) || Promise.reject(error);
       }
