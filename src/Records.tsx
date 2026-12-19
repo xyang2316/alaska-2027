@@ -127,7 +127,16 @@ export function Squad() {
     </div>
   );
 }
-function Details({ row }: { row: Row }) {
+function recordDisplay(row: Row, names: string[]) {
+  const notes = row.values.at(-1) ?? "";
+  if (row.tab !== "Accommodation") return { person: row.values[2], notes };
+  const tag = /^录入人[：:]([^\r\n]+)(?:\r?\n|$)/.exec(notes);
+  const person = tag?.[1].trim();
+  if (!tag || !person || !names.includes(person)) return { person: null, notes };
+  return { person, notes: notes.slice(tag[0].length) };
+}
+
+function Details({ row, notes }: { row: Row; notes: string }) {
   const a = row.values,
     stay = row.tab === "Accommodation";
   const address = a[stay ? 1 : 4],
@@ -149,7 +158,7 @@ function Details({ row }: { row: Row }) {
           预订链接
         </a>
       )}
-      {a.at(-1) && <p>{a.at(-1)}</p>}
+      {notes && <p>{notes}</p>}
     </>
   );
 }
@@ -460,6 +469,7 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
           {!shown.length && <p>暂无{filter ? "符合条件的" : ""}记录</p>}
           {shown.map((row, i) => {
             const v = row.values;
+            const { person, notes } = recordDisplay(row, data.names);
             return (
               <div key={row.tab + row.index}>
                 {(!i || dateOf(shown[i - 1]) !== dateOf(row)) && (
@@ -474,14 +484,14 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
                   ) : (
                     <>
                       <small>{category(row)}</small>
-                      <Details row={row} />
+                      <Details row={row} notes={notes} />
                     </>
                   )}
                   {expense && v[4] && <p>{v[4]}</p>}
                   <div className="row">
                     <div>
-                      {row.tab !== "Accommodation" && (
-                        <Person name={v[2]} names={data.names} />
+                      {person !== null && (
+                        <Person name={person} names={data.names} />
                       )}
                     </div>
                     <div className="recordControls">
