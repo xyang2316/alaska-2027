@@ -720,17 +720,18 @@ header .aurora {
   border-radius: 9px;
   margin-bottom: 7px;
 }
-.confirmed,
-.overnight {
+.confirmed {
   color: #09675f;
   background: #e5f4ef;
 }
-.overnight {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 14px 16px;
+.checkIn {
+  margin-top: 8px;
+  color: #09675f;
+  overflow-wrap: anywhere;
   font-size: 14px;
+}
+.checkIn > svg {
+  vertical-align: middle;
 }
 .dayTip {
   border-left: 3px solid #c39a51;

@@ -19,11 +19,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import itinerary from "./trip.json";
-import { Account, Records, Squad, Stays } from "./Records";
+import { Account, Records, Squad } from "./Records";
 import { useTravel } from "./useTravel";
 import "./style.css";
 
 type Activity = {
+  checkIn?: boolean;
   time: string;
   name: string;
   nameEn: string;
@@ -134,6 +135,16 @@ function App() {
     }
   }
   const current = trip[day];
+  const arrivals =
+    t.data?.rows.filter(
+      (r) => r.tab === "Accommodation" && r.values[2] === current.date,
+    ) ?? [];
+  const lodging = arrivals.map(({ index, values }) => (
+    <div className="checkIn" key={index}>
+      <Moon size={15} aria-hidden="true" /> {values[0]}
+      {values[1] && <Address value={values[1]} />}
+    </div>
+  ));
   const progress = <progress value={packed.length} max={items.length} />;
   return (
     <>
@@ -329,6 +340,7 @@ function App() {
                         <div lang="en" className="english">
                           {a.nameEn}
                         </div>
+                        {a.checkIn && lodging}
                         {a.note && <p className="activityNote">{a.note}</p>}
                         {a.address && <Address value={a.address} />}
                         <div className="links">
@@ -342,14 +354,20 @@ function App() {
                       </div>
                     </div>
                   ))}
-                  {current.night && (
-                    <div className="overnight">
-                      <Moon size={16} />
-                      今晚住在 {current.night}
-                    </div>
-                  )}
+                  {arrivals.length > 0 &&
+                    !current.activities.some((a) => a.checkIn) && (
+                      <div className="activity">
+                        <time>当天</time>
+                        <div>
+                          <b>办理入住</b>
+                          <div className="english" lang="en">
+                            Check in
+                          </div>
+                          {lodging}
+                        </div>
+                      </div>
+                    )}
                 </article>
-                <Stays date={current.date} t={t} />
                 {current.tip && <aside className="dayTip">{current.tip}</aside>}
                 <p>阿拉斯加当地时间 · 交通和活动以实际票务及天气为准。</p>
               </>

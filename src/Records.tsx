@@ -153,20 +153,6 @@ function Details({ row }: { row: Row }) {
     </>
   );
 }
-export function Stays({ date, t }: { date: string; t: Travel }) {
-  return t.data?.rows
-    .filter(
-      (r) =>
-        r.tab === "Accommodation" && r.values[2] <= date && r.values[3] >= date,
-    )
-    .map((r) => (
-      <article className="panel entry" key={r.index}>
-        <small>{date === r.values[3] ? "今日退房" : "住宿"}</small>
-        <Details row={r} />
-      </article>
-    ));
-}
-
 type Draft = { tab: Tab; old?: Row };
 function Editor({
   t,

@@ -23,6 +23,7 @@
       },
       {
         "time": "下午",
+        "checkIn": true,
         "name": "入住休息 · 海岸步道可选",
         "nameEn": "Check in · Tony Knowles Coastal Trail",
         "note": "有余力就挑靠近市区的一段走 30–45 分钟，第一天不赶路。",
@@ -69,6 +70,7 @@
       },
       {
         "time": "傍晚",
+        "checkIn": true,
         "name": "入住吉尔德伍德",
         "nameEn": "Check in & have dinner",
         "note": "在住处做饭，或去镇上吃晚餐。"
@@ -149,6 +151,7 @@
       },
       {
         "time": "傍晚",
+        "checkIn": true,
         "name": "入住安克雷奇市中心",
         "nameEn": "Check in downtown",
         "note": "在市区吃晚餐，接下来连住两晚。"
@@ -220,6 +223,7 @@
       },
       {
         "time": "约 20:00",
+        "checkIn": true,
         "name": "抵达费尔班克斯，取车入住",
         "nameEn": "Arrive in Fairbanks · Pick up the car",
         "note": "取行李后前往租车点，取车后直接入住，今晚不安排远途活动。",

@@ -25,6 +25,7 @@ test("lodging has no address and public activities only use allowed fields", () 
           "time",
           "name",
           "nameEn",
+          "checkIn",
           "choice",
           "note",
           "flight",
