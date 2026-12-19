@@ -742,3 +742,22 @@ header .aurora {
   font-size: 14px;
   margin-top: 14px;
 }
+.updates {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #516e70;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.updates button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: transparent;
+  color: #09675f;
+  font-size: 14px;
+}

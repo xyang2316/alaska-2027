@@ -10,7 +10,25 @@ import {
   type Tab,
 } from "./private";
 import { settings } from "./config";
-export function useTravel() {
+export type Handoff = {
+  token: string;
+  id: string;
+  key?: string;
+  until: number;
+};
+export function useTravel(take: () => Handoff | undefined) {
+  const auth = useRef<Handoff | undefined>(undefined);
+  function attach(session: Handoff) {
+    auth.current = session;
+    access.current = session.token;
+    api.current = client(session.id, session.token, session.key);
+    setOnline(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(
+      () => logout("授权已过期，请重新登录"),
+      session.until - Date.now(),
+    );
+  }
   const [enabled, setEnabled] = useState(false);
   const [data, setData] = useState<Data>();
   const [ready, setReady] = useState(false);
@@ -35,6 +53,7 @@ export function useTravel() {
   function logout(note = "") {
     ++generation.current;
     window.clearTimeout(timer.current);
+    auth.current = undefined;
     api.current = null;
     access.current = "";
     setMissing(false);
@@ -49,6 +68,11 @@ export function useTravel() {
     setBlocked(false);
   }
   useEffect(() => {
+    const prior = take();
+    if (prior && prior.until > Date.now()) {
+      attach(prior);
+      void run((active) => load(active, true));
+    }
     let loaded = false;
     const offline = "离线模式 · 可查看行程，联网后再同步";
     const init = () =>
@@ -73,6 +97,7 @@ export function useTravel() {
     const hide = () => logout();
     window.addEventListener("pagehide", hide);
     return () => {
+      logout();
       window.removeEventListener("online", retry);
       window.removeEventListener("pagehide", hide);
     };
@@ -129,15 +154,11 @@ export function useTravel() {
     return run(async (active) => {
       const token = await authorize();
       if (!active()) return;
-      timer.current = window.setTimeout(
-        () => logout("授权已过期，请重新登录"),
-        Math.max(1, token.expires_in - 30) * 1000,
-      );
+      const until = Date.now() + Math.max(1, token.expires_in - 30) * 1000;
       const { id, key } = await locate(token.access_token);
       if (!active()) return;
-      access.current = token.access_token;
-      api.current = client(id, token.access_token, key);
-      setOnline(true);
+      if (until <= Date.now()) return logout("授权已过期，请重新登录");
+      attach({ id, key, token: token.access_token, until });
       await load(active, true);
     });
   }
@@ -167,6 +188,7 @@ export function useTravel() {
     });
   }
   return {
+    handoff: () => auth.current,
     busy,
     data,
     online,
@@ -178,7 +200,7 @@ export function useTravel() {
       run(async (active) => {
         const { id, key } = await pick(access.current);
         if (!active()) return;
-        api.current = client(id, access.current, key);
+        if (auth.current) attach({ ...auth.current, id, key });
         await load(active, true);
       }),
     blocked,

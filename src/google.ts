@@ -26,6 +26,8 @@ function script(src: string) {
 // Google loads these SDKs at runtime.
 declare const google: any, gapi: any;
 export async function prepare() {
+  if (typeof google !== "undefined" && google.accounts?.oauth2 && google.picker)
+    return;
   await Promise.all([
     script("https://accounts.google.com/gsi/client"),
     script("https://apis.google.com/js/api.js"),

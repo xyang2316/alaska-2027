@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import itinerary from "./trip.json";
 import { Account, Records, Squad } from "./Records";
-import { useTravel } from "./useTravel";
+import { Updates } from "./Updates";
+import { useTravel, type Handoff } from "./useTravel";
 import "./style.css";
 
 type Activity = {
@@ -105,8 +106,8 @@ const stages = [
     hint: "冬季列车 · 雪橇 · 追光",
   },
 ];
-function App() {
-  const t = useTravel();
+function App({ take }: { take: () => Handoff | undefined }) {
+  const t = useTravel(take);
   const [page, setPage] = useState(0);
   const [day, setDay] = useState(
     Math.max(
@@ -400,6 +401,7 @@ function App() {
             )}
           </>
         )}
+        {page === 0 && <Updates t={t} dispose={() => root.unmount()} />}
       </main>
       <nav>
         {icons.map((Icon, i) => (
@@ -416,7 +418,17 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+let root: ReturnType<typeof createRoot>;
+export function mountV1(session?: Handoff) {
+  root = createRoot(document.getElementById("root")!);
+  const take = () => {
+    const value = session;
+    session = undefined;
+    return value;
+  };
+  root.render(<App take={take} />);
+}
+if (!document.getElementById("root")!.hasChildNodes()) mountV1();
 
 // The production Pages entry has a public/ base. Vite preview uses dist/ directly.
 if (

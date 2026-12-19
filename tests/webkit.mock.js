@@ -23,11 +23,21 @@ const sheets = Object.entries(headers).map(([title, h], sheetId) => ({
 }));
 let writes = 0,
   reads = 0;
+let upgrade = false,
+  bundle;
 await page.route("**/*", async (route) => {
   const req = route.request(),
     url = req.url();
   const js = (body) =>
     route.fulfill({ body, contentType: "application/javascript" });
+  if (url.includes("?check=") && upgrade) {
+    const html = await (await route.fetch()).text();
+    return route.fulfill({
+      body: html.replace(/index-[\w-]+.js/, "index-next.js"),
+      contentType: "text/html",
+    });
+  }
+  if (url.endsWith("index-next.js")) return js(bundle);
   if (url.includes("google.json"))
     return route.fulfill({
       json: { clientId: "test", pickerKey: "test", projectNumber: "123" },
@@ -77,10 +87,10 @@ await page.route("**/*", async (route) => {
   if (url.endsWith(".js")) {
     const r = await route.fetch();
     return js(
-      (await r.text()).replace(
+      (bundle = (await r.text()).replace(
         "ea47f3dab1674f4a788a8890b3e6e82555e758a49e2f33ab8b3640035cd99275",
         "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-      ),
+      )),
     );
   }
   if (!url.startsWith("http://127.0.0.1")) throw Error(url);
@@ -257,6 +267,23 @@ await btn("删除");
 await page.locator(".total").getByText("$0.00").waitFor();
 await page.getByText("已从表格删除", { exact: true }).waitFor();
 await page.locator(".notice").waitFor({ state: "hidden", timeout: 3500 });
+await btn("总览");
+await btn("检查更新");
+await page.getByText("已是最新版本").waitFor();
+upgrade = true;
+await page.evaluate(() => {
+  window.google.accounts.oauth2.initTokenClient = () => {
+    throw Error("unexpected login");
+  };
+});
+const before = reads;
+await btn("检查更新");
+await btn("立即更新");
+await page.getByText("发现新版").waitFor({ state: "detached" });
+await page.getByText("退出", { exact: true }).waitFor();
+await btn("预订");
+await page.getByText("更新客房").waitFor();
+assert.ok(reads > before);
 await btn("退出");
 assert.equal(await page.getByText("更新客房").count(), 0);
 assert.equal(writes, 7);
