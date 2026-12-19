@@ -12,14 +12,37 @@ import {
   ChevronRight,
   ArrowUpRight,
   PlaneLanding,
+  PlaneTakeoff,
+  Moon,
+  Footprints,
   TrainFront,
   ArrowRight,
 } from "lucide-react";
-import trip from "./trip.json";
+import itinerary from "./trip.json";
 import { Account, Records, Squad, Stays } from "./Records";
 import { useTravel } from "./useTravel";
 import "./style.css";
 
+type Activity = {
+  time: string;
+  name: string;
+  nameEn: string;
+  note?: string;
+  choice?: string;
+  flight?: string;
+  address?: string;
+  url?: string;
+};
+const trip: {
+  date: string;
+  city: string;
+  title: string;
+  titleEn: string;
+  image: string;
+  night?: string;
+  tip?: string;
+  activities: Activity[];
+}[] = itinerary;
 const tabs = ["总览", "行程", "预订", "账单", "清单"];
 const icons = [House, CalendarDays, Ticket, ReceiptText, ListChecks];
 const items = [
@@ -48,9 +71,38 @@ const left = Math.round(
   (Date.parse(trip[0].date) - Date.parse(today)) / 86400000,
 );
 const stages = [
-  { start: 0, end: 0, label: "安克雷奇", Icon: PlaneLanding },
-  { start: 1, end: 4, label: "吉尔德伍德", Icon: MountainSnow },
-  { start: 5, end: 9, label: "费尔班克斯", Icon: TrainFront },
+  {
+    start: 0,
+    end: 0,
+    label: "安克雷奇",
+    Icon: PlaneLanding,
+    photo: 14869,
+    hint: "抵达 · 取车 · 采购",
+  },
+  {
+    start: 1,
+    end: 2,
+    label: "吉尔德伍德",
+    Icon: MountainSnow,
+    photo: 15515,
+    hint: "森林水疗 · 全天滑雪",
+  },
+  {
+    start: 3,
+    end: 4,
+    label: "返回安克雷奇",
+    Icon: Footprints,
+    photo: 15196,
+    hint: "雪山 · 海岸步道 · 还车",
+  },
+  {
+    start: 5,
+    end: 9,
+    label: "费尔班克斯",
+    Icon: TrainFront,
+    photo: 15313,
+    hint: "冬季列车 · 雪橇 · 追光",
+  },
 ];
 function App() {
   const t = useTravel();
@@ -172,7 +224,7 @@ function App() {
               </button>
             </div>
             <section>
-              {stages.map(({ start, end, label, Icon }, i) => (
+              {stages.map(({ start, end, label, Icon, photo, hint }) => (
                 <button
                   className="stage"
                   key={start}
@@ -181,8 +233,7 @@ function App() {
                   <div
                     className="photo"
                     style={{
-                      backgroundImage:
-                        "url(" + [14869, 15515, 15313][i] + ".jpg)",
+                      backgroundImage: "url(" + photo + ".jpg)",
                     }}
                   >
                     <span>
@@ -193,15 +244,7 @@ function App() {
                   <div className="place">
                     <b>{label}</b>
                     <div>{trip[start].city}</div>
-                    <div className="hint">
-                      {
-                        [
-                          "抵达 · 租车 · 采购",
-                          "温泉 · 滑雪 · 海岸",
-                          "冬季火车 · 冰钓 · 极光",
-                        ][i]
-                      }
-                    </div>
+                    <div className="hint">{hint}</div>
                     <ChevronRight size={19} />
                   </div>
                 </button>
@@ -269,10 +312,24 @@ function App() {
                     <div className="activity" key={a.name}>
                       <time>{a.time}</time>
                       <div>
+                        {a.choice && (
+                          <span className="optionTag">{a.choice}</span>
+                        )}
+                        {a.flight && (
+                          <span className="optionTag confirmed">
+                            {a.flight === "arrival" ? (
+                              <PlaneLanding size={16} />
+                            ) : (
+                              <PlaneTakeoff size={16} />
+                            )}
+                            已确认 · 四人行程
+                          </span>
+                        )}
                         <b>{a.name}</b>
                         <div lang="en" className="english">
                           {a.nameEn}
                         </div>
+                        {a.note && <p className="activityNote">{a.note}</p>}
                         {a.address && <Address value={a.address} />}
                         <div className="links">
                           {a.url && (
@@ -285,9 +342,16 @@ function App() {
                       </div>
                     </div>
                   ))}
+                  {current.night && (
+                    <div className="overnight">
+                      <Moon size={16} />
+                      今晚住在 {current.night}
+                    </div>
+                  )}
                 </article>
                 <Stays date={current.date} t={t} />
-                <p>阿拉斯加当地时间 · 时段仅供规划，以实际预订为准。</p>
+                {current.tip && <aside className="dayTip">{current.tip}</aside>}
+                <p>阿拉斯加当地时间 · 交通和活动以实际票务及天气为准。</p>
               </>
             ) : page === 4 ? (
               <>

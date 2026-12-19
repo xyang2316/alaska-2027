@@ -3,224 +3,347 @@
     "date": "2027-02-18",
     "city": "Anchorage",
     "title": "抵达安克雷奇",
+    "titleEn": "Arrival in Anchorage",
     "image": "14869.jpg",
     "activities": [
       {
-        "time": "待定",
-        "name": "抵达安克雷奇",
+        "time": "13:21",
+        "name": "抵达安克雷奇（ANC）",
+        "nameEn": "Arrive at Anchorage Airport",
+        "note": "领取行李，前往租车柜台。",
         "address": "5000 W International Airport Rd, Anchorage, AK",
         "url": "https://dot.alaska.gov/anc/",
-        "nameEn": "Arrive in Anchorage"
+        "flight": "arrival"
       },
       {
-        "time": "抵达后",
-        "name": "机场租车",
-        "address": "5000 W International Airport Rd, Anchorage, AK",
-        "url": "https://dot.alaska.gov/anc/",
-        "nameEn": "Pick up the rental car at the airport"
+        "time": "14:30",
+        "name": "取车与采购",
+        "nameEn": "Pick up the rental car & shop",
+        "note": "预计 14:30–15:30 取车，购买早餐、零食和晚餐食材。"
       },
       {
-        "time": "取车后",
-        "name": "采购食品和保暖用品",
-        "nameEn": "Shop for groceries and winter gear"
+        "time": "下午",
+        "name": "入住休息 · 海岸步道可选",
+        "nameEn": "Check in · Tony Knowles Coastal Trail",
+        "note": "有余力就挑靠近市区的一段走 30–45 分钟，第一天不赶路。",
+        "address": "Tony Knowles Coastal Trail, Anchorage, AK"
+      },
+      {
+        "time": "晚上",
+        "name": "简单晚餐，早点休息",
+        "nameEn": "Dinner & an early night",
+        "note": "适应时差，为明天的沿海自驾留足精力。"
       }
     ],
-    "titleEn": "Arrival in Anchorage"
+    "night": "安克雷奇 · Anchorage",
+    "tip": "第一段租车 · 2 月 18 日下午取车，22 日傍晚还车。确认冬季轮胎、雪刷、保险、停车和还车交通。"
   },
   {
     "date": "2027-02-19",
     "city": "Girdwood",
-    "title": "沿海公路与温泉",
+    "title": "沿海公路与森林水疗",
+    "titleEn": "Coastal Drive & Nordic Spa",
     "image": "14869.jpg",
     "activities": [
       {
-        "time": "上午",
-        "name": "特纳根湾海岸风光",
-        "address": "Beluga Point, Seward Hwy, AK",
-        "nameEn": "Scenic views along Turnagain Arm"
+        "time": "09:30",
+        "name": "沿特纳根湾前往吉尔德伍德",
+        "nameEn": "Seward Highway · Turnagain Arm",
+        "note": "从安克雷奇出发，预留 1–1.5 小时。只在正规停车区停靠拍照。",
+        "address": "Beluga Point, Seward Hwy, AK"
       },
       {
-        "time": "中午",
-        "name": "漫步吉尔德伍德",
-        "address": "Girdwood, AK",
-        "nameEn": "Walk around Girdwood"
+        "time": "11:30",
+        "name": "午餐与休息",
+        "nameEn": "Lunch in Girdwood",
+        "note": "11:30–12:30 午餐，预留时间前往水疗中心。",
+        "address": "Girdwood, AK"
       },
       {
-        "time": "下午",
+        "time": "13:00",
         "name": "阿列斯卡北欧水疗中心",
+        "nameEn": "Alyeska Nordic Spa",
+        "note": "建议预约 13:00–17:00，体验森林冷热水疗。",
         "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://anordicspa.com/",
-        "nameEn": "Alyeska Nordic Spa"
+        "url": "https://anordicspa.com/"
+      },
+      {
+        "time": "傍晚",
+        "name": "入住吉尔德伍德",
+        "nameEn": "Check in & have dinner",
+        "note": "在住处做饭，或去镇上吃晚餐。"
       }
     ],
-    "titleEn": "Coastal Drive & Spa"
+    "night": "吉尔德伍德 · Girdwood",
+    "tip": "水疗建议预订 Hydrotherapy Access，留出 3–4 小时。限 18 岁以上，带泳衣，手机放储物柜。价格和入场规则以官网为准。"
   },
   {
     "date": "2027-02-20",
     "city": "Girdwood",
-    "title": "雪山滑雪日",
+    "title": "阿列斯卡全天滑雪",
+    "titleEn": "A Day at Alyeska Resort",
     "image": "15515.jpg",
     "activities": [
+      {
+        "time": "08:00",
+        "name": "早餐与雪具准备",
+        "nameEn": "Breakfast & ski rentals",
+        "note": "约 09:00 到租赁店试穿雪靴、领取装备。"
+      },
       {
         "time": "全天",
         "name": "阿列斯卡滑雪",
+        "nameEn": "Skiing at Alyeska Resort",
+        "note": "按当天雪况和开放时间安排。中午在雪场吃饭，下午根据体力决定何时收工。",
         "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://www.alyeskaresort.com/",
-        "nameEn": "Skiing at Alyeska Resort"
+        "url": "https://www.alyeskaresort.com/"
+      },
+      {
+        "time": "晚上",
+        "name": "烘干装备，休息放松",
+        "nameEn": "Dry gear & unwind",
+        "note": "回住处晾好雪靴、手套和雪服，做饭休息。"
       }
     ],
-    "titleEn": "Ski Day"
+    "night": "吉尔德伍德 · Girdwood",
+    "tip": "提前确认雪票、租具和缆车时间。建议在雪场组团会合，按各自水平选择雪道。"
   },
   {
     "date": "2027-02-21",
-    "city": "Girdwood",
-    "title": "雪地探索",
+    "city": "Anchorage",
+    "title": "退房后返回安克雷奇",
+    "titleEn": "Girdwood to Anchorage",
     "image": "15515.jpg",
     "activities": [
       {
-        "time": "可选",
-        "name": "继续滑雪",
-        "address": "1000 Arlberg Ave, Girdwood, AK",
-        "url": "https://www.alyeskaresort.com/",
-        "nameEn": "Another day on the slopes"
+        "time": "上午",
+        "name": "退房，收好行李",
+        "nameEn": "Check out & load the car",
+        "note": "贵重物品随身带，行李放进后备箱。"
       },
       {
-        "time": "可选",
-        "name": "雪地健行",
-        "address": "Girdwood, AK",
-        "nameEn": "Winter hiking"
+        "time": "10:00",
+        "name": "再滑一天雪",
+        "nameEn": "Ski at Alyeska",
+        "note": "约 10:00–15:00 滑雪，归还雪具后直接返回安克雷奇。",
+        "address": "1000 Arlberg Ave, Girdwood, AK",
+        "url": "https://www.alyeskaresort.com/",
+        "choice": "方案 A · 滑雪"
+      },
+      {
+        "time": "上午",
+        "name": "草甸漫步",
+        "nameEn": "Moose Meadows",
+        "note": "沿雪地步道轻松散步，之后吃午餐。",
+        "address": "Moose Meadows, Girdwood, AK",
+        "choice": "方案 B · 轻松游"
+      },
+      {
+        "time": "下午",
+        "name": "阿拉斯加野生动物保护中心",
+        "nameEn": "Alaska Wildlife Conservation Center",
+        "note": "午餐后参观，约 15:00 启程返回安克雷奇。",
+        "address": "Mile 79 Seward Hwy, Portage, AK",
+        "url": "https://alaskawildlife.org/",
+        "choice": "方案 B · 轻松游"
+      },
+      {
+        "time": "傍晚",
+        "name": "入住安克雷奇市中心",
+        "nameEn": "Check in downtown",
+        "note": "在市区吃晚餐，接下来连住两晚。"
       }
     ],
-    "titleEn": "Winter Adventures"
+    "night": "安克雷奇市中心 · Downtown Anchorage",
+    "tip": "上午退房后按雪况、路况和体力二选一。尽量在天黑前完成山路和海岸公路驾驶。"
   },
   {
     "date": "2027-02-22",
     "city": "Anchorage",
-    "title": "返回安克雷奇",
+    "title": "山景与海岸步道",
+    "titleEn": "Glen Alps & the Coastal Trail",
     "image": "14869.jpg",
     "activities": [
       {
-        "time": "可选",
-        "name": "阿拉斯加野生动物保护中心",
-        "address": "Mile 79 Seward Hwy, Portage, AK",
-        "url": "https://alaskawildlife.org/",
-        "nameEn": "Alaska Wildlife Conservation Center"
+        "time": "上午",
+        "name": "格伦阿尔卑斯观景区",
+        "nameEn": "Glen Alps Overlook",
+        "note": "天气晴朗、道路安全时看雪山和海湾，随后回市区午餐。",
+        "address": "Glen Alps Trailhead, Anchorage, AK"
       },
       {
         "time": "下午",
-        "name": "返回安克雷奇",
-        "address": "Anchorage, AK",
-        "nameEn": "Return to Anchorage"
+        "name": "托尼·诺尔斯海岸步道",
+        "nameEn": "Tony Knowles Coastal Trail",
+        "note": "从市区走一段，约 45–60 分钟。风雪大就留在市区喝咖啡。",
+        "address": "Tony Knowles Coastal Trail, Anchorage, AK"
       },
       {
         "time": "傍晚",
-        "name": "机场还车",
+        "name": "加油还车，打包行李",
+        "nameEn": "Refuel, return the car & pack",
+        "note": "先把行李放回住处，再去机场还车。回来后备好明早的早餐。",
         "address": "5000 W International Airport Rd, Anchorage, AK",
-        "url": "https://dot.alaska.gov/anc/",
-        "nameEn": "Return the rental car at the airport"
+        "url": "https://dot.alaska.gov/anc/"
       }
     ],
-    "titleEn": "Back to Anchorage"
+    "night": "安克雷奇市中心 · Downtown Anchorage",
+    "tip": "今晚还车后，确认明早前往安克雷奇火车站的用车安排。"
   },
   {
     "date": "2027-02-23",
     "city": "Fairbanks",
     "title": "冬季列车北上",
+    "titleEn": "Aurora Winter Train to Fairbanks",
     "image": "15196.jpg",
     "activities": [
       {
-        "time": "待核实",
-        "name": "乘冬季列车前往费尔班克斯",
-        "address": "411 W 1st Ave, Anchorage, AK",
-        "url": "https://www.alaskarailroad.com/",
-        "nameEn": "Winter train to Fairbanks"
+        "time": "06:30",
+        "name": "早餐、退房、前往车站",
+        "nameEn": "Breakfast, check out & ride to the depot",
+        "note": "乘车去安克雷奇火车站，留足行李托运时间。"
       },
       {
-        "time": "抵达后",
-        "name": "入住极光住宿",
-        "nameEn": "Check in at the aurora lodge"
+        "time": "07:30",
+        "name": "到站办理乘车手续",
+        "nameEn": "Check in at Anchorage Depot",
+        "note": "准备好车票和证件，办理行李托运。",
+        "address": "411 W 1st Ave, Anchorage, AK",
+        "url": "https://www.alaskarailroad.com/"
+      },
+      {
+        "time": "08:30",
+        "name": "乘极光冬季列车出发",
+        "nameEn": "Aurora Winter Train",
+        "note": "预计约 20:00 抵达。沿途看雪原、森林和山景，随身带好零食、水和充电宝。",
+        "url": "https://www.alaskarailroad.com/"
+      },
+      {
+        "time": "约 20:00",
+        "name": "抵达费尔班克斯，取车入住",
+        "nameEn": "Arrive in Fairbanks · Pick up the car",
+        "note": "取行李后前往租车点，取车后直接入住，今晚不安排远途活动。",
+        "address": "1031 Alaska Railroad Depot Rd, Fairbanks, AK"
       }
     ],
-    "titleEn": "Northbound by Train"
+    "night": "费尔班克斯 · Fairbanks",
+    "tip": "火车若晚点，提前联系租车柜台确认关门时间和延迟取车方式。核对自助入住、钥匙、停车和暖气，提前告知房东预计抵达时间。"
   },
   {
     "date": "2027-02-24",
     "city": "Fairbanks",
-    "title": "雪橇犬之旅",
+    "title": "狗拉雪橇与极光",
+    "titleEn": "Dog Sledding & Northern Lights",
     "image": "14869.jpg",
     "activities": [
       {
         "time": "上午",
-        "name": "狗拉雪橇",
-        "nameEn": "Dog sledding"
+        "name": "睡到自然醒，采购补给",
+        "nameEn": "Rest & stock up on groceries",
+        "note": "吃完早餐，补齐接下来几天的食品和日用品。"
       },
       {
         "time": "下午",
-        "name": "补充食品和日用品",
-        "nameEn": "Restock groceries and essentials"
+        "name": "狗拉雪橇",
+        "nameEn": "Dog sledding",
+        "note": "按预约时间集合，出发前确认往返车程、保暖装备和实际乘坐时长。"
+      },
+      {
+        "time": "晚上",
+        "name": "看云量，等极光",
+        "nameEn": "Check the sky for northern lights",
+        "note": "住处视野开阔、灯光少时，可以在屋外等极光。",
+        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast"
       }
     ],
-    "titleEn": "Dog Sledding"
+    "night": "费尔班克斯 · Fairbanks",
+    "tip": "第二段租车 · 2 月 23 日晚取车，27 日清晨还车。确认四驱车、冬季轮胎、加热插头及非营业时间还车办法。"
   },
   {
     "date": "2027-02-25",
     "city": "Fairbanks",
     "title": "冰钓与追光",
+    "titleEn": "Ice Fishing & Aurora Viewing",
     "image": "15313.jpg",
     "activities": [
       {
         "time": "白天",
-        "name": "冰钓体验",
-        "nameEn": "Ice fishing"
+        "name": "暖棚冰钓",
+        "nameEn": "Ice fishing in a heated hut",
+        "note": "优先选择带暖棚的体验，确认集合点、接送安排和钓鱼许可要求。"
       },
       {
-        "time": "夜间",
-        "name": "极光观测",
-        "address": null,
-        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast",
-        "nameEn": "Northern lights viewing"
+        "time": "下午",
+        "name": "回住处休整",
+        "nameEn": "Rest & have dinner",
+        "note": "做饭、休息，为晚上观测极光留足体力。"
+      },
+      {
+        "time": "晚上",
+        "name": "极光观测主夜",
+        "nameEn": "Northern lights viewing",
+        "note": "查看云量和极光预报，视天气决定是否外出。",
+        "url": "https://www.gi.alaska.edu/monitors/aurora-forecast"
       }
     ],
-    "titleEn": "Ice Fishing & Northern Lights"
+    "night": "费尔班克斯 · Fairbanks"
   },
   {
     "date": "2027-02-26",
     "city": "Fairbanks",
-    "title": "自由探索",
+    "title": "轻松探索与返程准备",
+    "titleEn": "Flexible Day & Packing",
     "image": "15196.jpg",
     "activities": [
       {
         "time": "白天",
-        "name": "自由活动或补上因天气取消的行程",
-        "nameEn": "Free time or activities postponed by weather"
+        "name": "博物馆、咖啡与伴手礼",
+        "nameEn": "Museum, cafés & souvenirs",
+        "note": "也可补上前两天因天气取消的活动。"
+      },
+      {
+        "time": "下午",
+        "name": "加油，确认清晨还车",
+        "nameEn": "Refuel & check the rental return",
+        "note": "核对还车位置、钥匙投递和机场交通。"
       },
       {
         "time": "晚上",
-        "name": "整理行李",
-        "nameEn": "Pack for the trip home"
+        "name": "收拾行李，早点休息",
+        "nameEn": "Pack & turn in early",
+        "note": "准备便携早餐，设好闹钟，明早约 04:00 出发。"
       }
     ],
-    "titleEn": "A Day to Explore"
+    "night": "费尔班克斯 · Fairbanks",
+    "tip": "今晚最后一晚。提前确认次日清晨退房、还车和从还车点到航站楼的路线。"
   },
   {
     "date": "2027-02-27",
     "city": "Fairbanks",
-    "title": "踏上归途",
+    "title": "清晨返程",
+    "titleEn": "Early Flight Home",
     "image": "14869.jpg",
     "activities": [
       {
-        "time": "待定",
-        "name": "前往机场",
-        "address": "6450 Airport Way, Fairbanks, AK",
-        "url": "https://dot.alaska.gov/fai/",
-        "nameEn": "Head to Fairbanks International Airport"
+        "time": "04:00",
+        "name": "退房，前往机场还车",
+        "nameEn": "Check out & return the car",
+        "note": "预计约 04:00 出发。按租车公司指引还车，拍照留存并交还钥匙。"
       },
       {
-        "time": "待定",
-        "name": "搭机返程",
-        "nameEn": "Fly home"
+        "time": "05:00",
+        "name": "进入费尔班克斯航站楼",
+        "nameEn": "Fairbanks International Airport",
+        "note": "约 05:00 进入航站楼，办理值机、托运和安检。",
+        "address": "6450 Airport Way, Fairbanks, AK",
+        "url": "https://dot.alaska.gov/fai/"
+      },
+      {
+        "time": "07:00",
+        "name": "从费尔班克斯起飞（FAI）",
+        "nameEn": "Depart from Fairbanks",
+        "flight": "departure"
       }
-    ],
-    "titleEn": "Journey Home"
+    ]
   }
 ]

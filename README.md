@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-打开 http://localhost:5173/alaska-2027/ 。用同一局域网的 iPhone Safari 测试时，运行 `npm run dev -- --host`，使用终端显示的 Network 地址。点击三张路线卡进入对应日期，行程页一次显示一天。清单只保存在当前浏览器，清除网站数据后会重置。
+打开 http://localhost:5173/alaska-2027/ 。用同一局域网的 iPhone Safari 测试时，运行 `npm run dev -- --host`，使用终端显示的 Network 地址。点击四张路线卡进入对应日期，行程页一次显示一天。清单只保存在当前浏览器，清除网站数据后会重置。
 
 运行 `npm test` 检查日期、活动、图片和公开字段。使用 `npm run build` 做类型检查和生产构建，再用 `npm run preview` 预览 dist。手动检查五个标签、日期切换、地图和官网链接，以及刷新后勾选状态是否保留。
 
@@ -23,7 +23,7 @@ npm run dev
 
 ## 维护与隐私
 
-编辑 src/trip.json 的 date、city、title、image 和 activities，图片放入 public。活动含 time、name，可选公共 address 与 HTTPS 官网 url。重新构建后生效。日期范围和路线分组固定于本次旅行，改期时同步调整 src/main.tsx 与测试。时段是规划建议，2 月 23 日列车班次需向 Alaska Railroad 核实。风景图仅作主题示意。
+编辑 src/trip.json 的 date、city、title、image 和 activities，图片放入 public。活动含 time、name、nameEn，可选 note、choice、flight、公共 address 与 HTTPS 官网 url。night 只写过夜城市，tip 用于当天提醒。重新构建后生效。日期范围和路线分组固定于本次旅行，改期时同步调整 src/main.tsx 与测试。时段是规划建议，2 月 23 日列车班次需向 Alaska Railroad 核实。风景图仅作主题示意。
 
 ## 开启 Google 登录
 
