@@ -162,7 +162,13 @@ for (const i of roles.keys()) {
     ),
   );
 }
-assert.equal(await page.locator(".pending .person").innerText(), "成员2");
+async function checkPortrait(parent, name) {
+  const person = page.locator(parent + " .person");
+  assert.equal(await person.textContent(), "");
+  assert.equal(await person.getAttribute("aria-label"), name);
+  assert.ok(await person.locator("svg").isVisible());
+}
+await checkPortrait(".pending", "成员2");
 await btn("确认保存");
 assert.equal(
   await page
@@ -172,7 +178,7 @@ assert.equal(
 );
 await btn("保存到 Google Sheets");
 await page.locator(".total").getByText("$12.45").waitFor();
-assert.equal(await page.locator(".record .person").innerText(), "成员2");
+await checkPortrait(".record", "成员2");
 await check();
 await page.locator(".people button").first().tap();
 await page.getByText("暂无符合条件的记录").waitFor();
@@ -183,6 +189,22 @@ await btn("保存到 Google Sheets");
 await page.locator(".total").getByText("$21.01").waitFor();
 await page.getByText("已保存", { exact: true }).waitFor();
 await btn("预订");
+await page.setViewportSize({ width: 320, height: 700 });
+const filters = page.locator(".pills button");
+assert.deepEqual(await filters.allTextContents(), [
+  "全部",
+  "住宿",
+  "交通",
+  "活动",
+]);
+assert.equal(await filters.locator("svg").count(), 4);
+assert(
+  await filters.evaluateAll(
+    (buttons) => new Set(buttons.map((b) => b.offsetTop)).size === 1,
+  ),
+);
+await check();
+await page.setViewportSize({ width: 375, height: 812 });
 await page.locator(".notice").waitFor({ state: "hidden", timeout: 900 });
 await btn("新增住宿");
 await page.getByLabel("住宿名称").fill("测试客房");
@@ -203,6 +225,7 @@ await btn("交通");
 await btn("成员1");
 await btn("保存到 Google Sheets");
 await page.getByText("测试列车").waitFor();
+await checkPortrait(".record", "成员1");
 await checkAddress("Station " + sampleAddress);
 await btn("交通");
 await btn("修改");

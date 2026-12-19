@@ -2,6 +2,10 @@ import { Address } from "./Address";
 import { useState } from "react";
 import {
   ArrowUpRight,
+  LayoutGrid,
+  BedDouble,
+  CarFront,
+  MountainSnow,
   Plus,
   Pencil,
   Trash2,
@@ -22,7 +26,22 @@ const labels = {
 };
 const title = { Accommodation: "住宿", Bookings: "预订", Expenses: "账单" };
 const dateOf = (r: Row) => r.values[r.tab === "Accommodation" ? 2 : 0];
-const categories = ["住宿", "交通", "活动"];
+const categories = ["住宿", "交通", "活动"] as const;
+const categoryIcons = {
+  "": LayoutGrid,
+  住宿: BedDouble,
+  交通: CarFront,
+  活动: MountainSnow,
+};
+function CategoryLabel({ value }: { value: keyof typeof categoryIcons }) {
+  const Icon = categoryIcons[value];
+  return (
+    <>
+      {value || "全部"}
+      <Icon size={18} aria-hidden="true" />
+    </>
+  );
+}
 function category(r: Row) {
   if (r.tab === "Accommodation") return "住宿";
   if (/^\[(交通|活动)\]/.test(r.values[1])) return r.values[1].slice(1, 3);
@@ -57,13 +76,14 @@ export function Account({ t }: { t: Travel }) {
 }
 function Person({ name, names }: { name: string; names: string[] }) {
   const i = names.indexOf(name);
+  if (i < 0) return <span className="person">{name || "未指定"}</span>;
   return (
     <span
       className="person"
-      aria-label={names === roles ? "成员 " + (i + 1) : undefined}
+      role="img"
+      aria-label={names === roles ? "成员 " + (i + 1) : name}
     >
-      {i >= 0 && <Avatar i={i} size={30} />}
-      {names !== roles && (name || "未指定")}
+      <Avatar i={i} size={30} />
     </span>
   );
 }
@@ -238,7 +258,7 @@ function Editor({
                 aria-pressed={s === kind}
                 onClick={() => setKind(s)}
               >
-                {s}
+                <CategoryLabel value={s} />
               </button>
             ))}
           </div>
@@ -440,13 +460,13 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
             </article>
           ) : (
             <div className="pills">
-              {["", ...categories].map((s) => (
+              {(["", ...categories] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => select(s)}
                   aria-pressed={filter === s}
                 >
-                  {s || "全部"}
+                  <CategoryLabel value={s} />
                 </button>
               ))}
             </div>

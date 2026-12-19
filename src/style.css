@@ -513,6 +513,8 @@ nav [aria-current] {
   gap: 5px;
 }
 .pills button {
+  gap: 5px;
+  white-space: nowrap;
   flex: 1;
   justify-content: center;
   border-radius: 14px;
