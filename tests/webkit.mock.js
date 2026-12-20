@@ -223,8 +223,20 @@ assert(
 await check();
 await page.setViewportSize({ width: 375, height: 812 });
 await page.locator(".notice").waitFor({ state: "hidden", timeout: 900 });
-await btn("新增住宿");
+assert.equal(await page.locator(".actions button").count(), 1);
+await btn("交通");
+await btn("新增预订");
+assert.equal(
+  await page.locator(".editor [aria-pressed=true]").innerText(),
+  "交通",
+);
+await btn("活动");
+await btn("住宿");
 await page.getByLabel("住宿名称").fill("测试客房");
+await btn("交通");
+assert.equal(await page.getByLabel("预订项目").inputValue(), "");
+await btn("住宿");
+assert.equal(await page.getByLabel("住宿名称").inputValue(), "测试客房");
 await page.getByLabel("备注").fill("录入人：成员1\n自助入住");
 await page.getByLabel("地址").fill(sampleAddress);
 await page.getByLabel("入住日期").fill("2027-02-18");

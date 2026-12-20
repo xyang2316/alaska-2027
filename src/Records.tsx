@@ -163,7 +163,7 @@ function Details({ row, notes }: { row: Row; notes: string }) {
     </>
   );
 }
-type Draft = { tab: Tab; old?: Row };
+type Draft = { tab: Tab; old?: Row; kind?: "交通" | "活动" };
 function Editor({
   t,
   draft,
@@ -173,14 +173,43 @@ function Editor({
   draft: Draft;
   close: () => void;
 }) {
-  const { tab, old } = draft;
+  const { old } = draft;
   const names = t.data?.names ?? roles;
   const stay = old?.tab === "Accommodation" ? recordDisplay(old, names) : null;
   const local = old && old.index < 0;
   const [payer, choose] = useState(() =>
     old ? names.indexOf(old.values[2]) : -1,
   );
-  const [kind, setKind] = useState(old ? category(old) : "活动");
+  const [kind, setKind] = useState(
+    old
+      ? category(old)
+      : draft.tab === "Accommodation"
+        ? "住宿"
+        : (draft.kind ?? "活动"),
+  );
+  const tab: Tab =
+    old || draft.tab === "Expenses"
+      ? draft.tab
+      : kind === "住宿"
+        ? "Accommodation"
+        : "Bookings";
+  const [otherFields, remember] = useState<string[]>();
+  function switchKind(next: (typeof categories)[number]) {
+    const nextTab = next === "住宿" ? "Accommodation" : "Bookings";
+    if (nextTab !== tab) {
+      remember(v);
+      set(
+        otherFields ??
+          headers[nextTab].map((key) =>
+            ["Check-in", "Date"].includes(key)
+              ? new Date().toLocaleDateString("sv-SE")
+              : "",
+          ),
+      );
+    }
+    setKind(next);
+    fail("");
+  }
   const [v, set] = useState(() =>
     headers[tab].map((key, i) => {
       let s =
@@ -250,21 +279,21 @@ function Editor({
       <div className="row">
         <b>
           {old ? "修改" : "新增"}
-          {title[tab]}
+          {!old && tab !== "Expenses" ? "预订" : title[tab]}
         </b>
         <button type="button" disabled={t.busy} onClick={close}>
           取消
         </button>
       </div>
       <fieldset disabled={t.busy || t.blocked}>
-        {tab === "Bookings" && (
-          <div className="pills">
-            {categories.slice(1).map((s) => (
+        {(tab === "Bookings" || (!old && tab === "Accommodation")) && (
+          <div className="pills" role="group" aria-label="预订类型">
+            {categories.slice(old ? 1 : 0).map((s) => (
               <button
                 type="button"
                 key={s}
                 aria-pressed={s === kind}
-                onClick={() => setKind(s)}
+                onClick={() => switchKind(s)}
               >
                 <CategoryLabel value={s} />
               </button>
@@ -379,23 +408,26 @@ export function Records({ t, expense }: { t: Travel; expense: boolean }) {
   return (
     <>
       <div className="actions">
-        {(expense
-          ? (["Expenses"] as const)
-          : (["Accommodation", "Bookings"] as const)
-        ).map((tab) => (
-          <button
-            key={tab}
-            className="primary"
-            disabled={t.busy || t.blocked}
-            onClick={() => {
-              select("");
-              open({ tab });
-            }}
-          >
-            <Plus size={20} />
-            新增{title[tab]}
-          </button>
-        ))}
+        <button
+          className="primary"
+          disabled={t.busy || t.blocked}
+          onClick={() => {
+            select("");
+            open(
+              expense
+                ? { tab: "Expenses" }
+                : filter === "住宿"
+                  ? { tab: "Accommodation" }
+                  : {
+                      tab: "Bookings",
+                      kind: filter === "交通" ? "交通" : "活动",
+                    },
+            );
+          }}
+        >
+          <Plus size={20} />
+          {expense ? "新增账单" : "新增预订"}
+        </button>
       </div>
       {(!t.data || pending.length > 0) && (
         <div className="panel entry">
